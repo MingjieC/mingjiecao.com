@@ -200,7 +200,7 @@
     // PEAKS = hills at a time; HEIGHT = peak height (map units; dots are 5 apart);
     // WIDTH = hill radius range; LIFE = seconds for a hill to rise and fall.
     (function () {
-      var PEAKS = 10, HEIGHT = 30, WIDTH = [22, 46], LIFE = [6, 10], LEVELS = 8, FPS = 30;
+      var PEAKS = 10, HEIGHT = 40, WIDTH = [22, 46], LIFE = [6, 10], LEVELS = 8, FPS = 30;
       var wrap = document.querySelector('.world-map-wrap');
       var staticMap = wrap && wrap.querySelector('.world-map');
       if (!staticMap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -250,11 +250,11 @@
             if (age < 0) continue;
             // rise and fall smoothly: 0 -> 1 -> 0 over the hill's life
             var env = Math.sin(Math.PI * age); env = env * env;
-            var sharp = 1 / (pk.r * 0.35), reach = pk.r * 1.6;
+            var spread = pk.r * 0.45, reach = pk.r * 1.6;
             for (i = 0; i < n; i++) {
               var dx = xs[i] - pk.x; if (dx > reach || dx < -reach) continue;
               var dy = ys[i] - pk.y; if (dy > reach || dy < -reach) continue;
-              lift[i] += env * Math.exp(-Math.sqrt(dx * dx + dy * dy) * sharp); // pointed peak, steeper near the top
+              lift[i] += env * Math.exp(-Math.pow(Math.sqrt(dx * dx + dy * dy) / spread, 1.6)); // between a rounded and a pointed top
             }
           }
           ctx.clearRect(0, 0, canvas.width, canvas.height);
