@@ -27,7 +27,7 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=30"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <link rel="stylesheet" href="css/style.css?v=31"><!-- bump v when style.css changes, so browsers fetch the new one -->
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -200,7 +200,7 @@
     // PEAKS = hills at a time; HEIGHT = peak height (map units; dots are 5 apart);
     // WIDTH = hill radius range; LIFE = seconds for a hill to rise and fall.
     (function () {
-      var PEAKS = 6, HEIGHT = 22, WIDTH = [28, 60], LIFE = [7, 12], LEVELS = 8, FPS = 30;
+      var PEAKS = 10, HEIGHT = 30, WIDTH = [28, 60], LIFE = [6, 10], LEVELS = 8, FPS = 30;
       var wrap = document.querySelector('.world-map-wrap');
       var staticMap = wrap && wrap.querySelector('.world-map');
       if (!staticMap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -125,7 +125,7 @@ body {
 .world-map-wrap {
   position: absolute;
   will-change: transform; /* a small script lets it lag slightly as the page scrolls */
-  top: -22.5rem; /* moves the whole map up or down; less negative = lower */
+  top: -20rem; /* moves the whole map up or down; less negative = lower (was -22.5rem) */
   left: calc(50% - 50vw);
   width: 100vw;
   height: 38rem;
