@@ -388,7 +388,8 @@ body {
   color: var(--accent);
   cursor: pointer;
   list-style: none;
-  display: inline-flex;
+  display: flex; /* block-level, so it starts at the top of its row */
+  width: fit-content;
   align-items: center;
   gap: 0.35rem;
 }
@@ -411,12 +412,20 @@ body {
   transform: rotate(45deg);
 }
 
-/* PDF link sits below the abstract toggle */
-.paper details + .paper-links {
-  margin-top: 0.45rem;
+/* Abstract toggle and PDF link share one row. When the abstract opens,
+   it takes the full width and the PDF link moves below the text. */
+.paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start; /* align the tops, so Abstract and PDF sit on the same line */
+  column-gap: 1.25rem;
 }
 
-.paper details[open] + .paper-links {
+.paper-actions details[open] {
+  flex-basis: 100%;
+}
+
+.paper-actions details[open] + .paper-links {
   margin-top: 1rem;
 }
 
