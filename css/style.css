@@ -482,7 +482,7 @@ body {
   top: 0;
   width: min(37rem, 100vw);
   height: auto;
-  transform: translateX(-50%) perspective(1000px) rotateX(64deg) rotateZ(10deg);
+  transform: translateX(-50%) translateY(var(--lag, 0px)) perspective(1000px) rotateX(64deg) rotateZ(10deg); /* --lag: scroll parallax, set by the script */
   transform-origin: 50% 0%;
   opacity: 0.2;
 }

@@ -27,7 +27,7 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=43"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <link rel="stylesheet" href="css/style.css?v=44"><!-- bump v when style.css changes, so browsers fetch the new one -->
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -326,7 +326,7 @@
       // Keep the map's top edge just above the closing line, even if the page above changes
       // height. The band starts higher (PAD) so the tilted map's raised corner is not clipped;
       // the canvas is then shifted so its visible top lands ABOVE px over the text.
-      var PAD = 120;
+      var PAD = 220; // also leaves room for the scroll lag, which lifts the map up to ~135 px
       // Layout position of an element within the page (ignores the gentle reveal animation)
       function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
       function place() {
@@ -335,10 +335,22 @@
         var dy = r.getBoundingClientRect().top - note.getBoundingClientRect().top; // text top within the line box
         var target = pageTop(note) + dy - ABOVE;                                  // where the map's top should be
         band.style.top = Math.max(0, Math.round(target - PAD)) + 'px';
+        canvas.style.setProperty('--lag', '0px'); // measure at rest
         canvas.style.top = '0px';
         var off = (band.getBoundingClientRect().top + PAD) - canvas.getBoundingClientRect().top;
         canvas.style.top = Math.round(off) + 'px';
+        lag();
       }
+
+      // Like the world map, the U.S. map scrolls a little slower than the page (LAG).
+      // It rests exactly in place when the page is scrolled to the bottom.
+      var LAG = 0.15;
+      function lag() {
+        if (still) return;
+        var fromRest = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+        canvas.style.setProperty('--lag', (-fromRest * LAG).toFixed(1) + 'px');
+      }
+      if (!still) window.addEventListener('scroll', lag, { passive: true });
 
       fetch('images/us-dots.json?v=1').then(function (r) { return r.json(); }).then(function (d) {
         var W = d.w, H = d.h, dots = d.dots, ns = d.states.length;
