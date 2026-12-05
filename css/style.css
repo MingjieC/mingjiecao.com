@@ -450,15 +450,34 @@ body {
 
 .talk-photo {
   max-width: 18.75rem;
-  margin: 3.5rem auto 2rem; /* extra space below the last research entry */
+  margin: 4.75rem auto 3.5rem; /* room for the U.S. map behind the photo */
+}
+
+.talk-photo {
+  position: relative; /* the U.S. map sits behind the photo */
 }
 
 .talk-photo img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
   border-radius: 10px;
   background: var(--accent-soft);
+}
+
+/* Dotted U.S. map behind the talk photo (drawn by a script); states slowly shift tone */
+.talk-photo canvas.us-map {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(40rem, 100vw);
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.24;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* Closing note pointing to the CV */
@@ -594,6 +613,15 @@ body {
 
   .cv-note {
     font-size: 1.1rem; /* same as the bio on phones */
+  }
+
+  /* On phones the photo fills the width, so the U.S. map behind it would barely show */
+  .talk-photo canvas.us-map {
+    display: none;
+  }
+
+  .talk-photo {
+    margin: 3rem auto 2rem;
   }
 
 }
