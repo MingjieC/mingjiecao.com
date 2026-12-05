@@ -27,7 +27,7 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=42"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <link rel="stylesheet" href="css/style.css?v=43"><!-- bump v when style.css changes, so browsers fetch the new one -->
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -310,7 +310,7 @@
     // HOLD = seconds a state keeps its tone; FADE = seconds a change takes;
     // ABOVE = how far the map's top sits above the closing line (px).
     (function () {
-      var HOLD = [5, 16], FADE = 2.2, FPS = 20, ABOVE = 10;
+      var HOLD = [5, 16], FADE = 2.2, FPS = 20, ABOVE = 40;
       var COLORS = [[31, 66, 119], [196, 150, 84]]; // site blue, warm sand
       var note = document.querySelector('.cv-note');
       if (!note || !window.fetch) return;
