@@ -364,41 +364,10 @@ body {
   display: block; /* always on its own line under the title, for every entry */
   margin-top: 0.2rem;
   font-family: var(--font-sans);
-  font-size: 0.85rem; /* same as .paper-meta: both are gray details about the paper */
+  font-size: 0.85rem; /* gray detail under the title */
   font-weight: 400;
   color: var(--muted);
   white-space: nowrap;
-}
-
-/* Plain-language story behind each paper (research page) */
-.paper-story {
-  font-size: 1.15rem; /* same as the bio */
-  line-height: 1.6;
-  margin: 0.4rem 0 0.75rem;
-  padding-left: 1.5rem; /* indent the story under the title */
-}
-
-/* Italic cue at the top of each story, marking it as my own explanation (same size as the story) */
-.paper-story .story-cue {
-  font-style: italic;
-  color: var(--accent);
-  margin-bottom: 0.35rem;
-}
-
-.paper-story p {
-  margin: 0 0 0.7rem;
-}
-
-.paper-story p:last-child {
-  margin-bottom: 0;
-}
-
-.paper-meta {
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin: 0 0 0.6rem;
-  line-height: 1.5;
 }
 
 
@@ -409,7 +378,7 @@ body {
   font-family: var(--font-sans);
   font-size: 0.95rem;
   font-weight: 500;
-  margin: 0 0 0.4rem;
+  margin: 0; /* no extra space below, so every entry ends the same way */
 }
 
 .paper details summary {
@@ -452,7 +421,7 @@ body {
 }
 
 .paper details p {
-  font-size: 1rem;
+  font-size: 1.1rem; /* close to the bio (1.15rem); a little smaller for long abstracts */
   margin: 0.75rem 0 0;
   color: var(--text);
 }
@@ -602,11 +571,6 @@ body {
 
   .bio p:not(.role) {
     font-size: 1.1rem;
-  }
-
-  .paper-story {
-    padding-left: 1rem;
-    font-size: 1.1rem; /* same as the bio on phones */
   }
 
   .cv-note {
