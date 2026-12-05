@@ -27,7 +27,7 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=38"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <link rel="stylesheet" href="css/style.css?v=41"><!-- bump v when style.css changes, so browsers fetch the new one -->
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -302,7 +302,7 @@
   </script>
 
   <script>
-    // U.S. map behind the talk photo: the 48 contiguous states drawn as dots
+    // Faint U.S. map behind the closing line: the 48 contiguous states drawn as dots
     // (from the U.S. Census Bureau's 2024 state boundaries). Now and then a state
     // slowly shifts between two muted tones, like control changing hands.
     // Colors are the site blue and a neutral sand, not party colors.
@@ -310,8 +310,8 @@
     (function () {
       var HOLD = [5, 16], FADE = 2.2, FPS = 20;
       var COLORS = [[31, 66, 119], [196, 150, 84]]; // site blue, warm sand
-      var fig = document.querySelector('.talk-photo');
-      if (!fig || !window.fetch) return;
+      var host = document.querySelector('.cv-note');
+      if (!host || !window.fetch) return;
       var canvas = document.createElement('canvas');
       var ctx = canvas.getContext && canvas.getContext('2d');
       if (!ctx) return;
@@ -321,7 +321,7 @@
 
       fetch('images/us-dots.json?v=1').then(function (r) { return r.json(); }).then(function (d) {
         var W = d.w, H = d.h, dots = d.dots, ns = d.states.length;
-        fig.insertBefore(canvas, fig.firstChild);
+        host.insertBefore(canvas, host.firstChild);
         function rand(a, b) { return a + Math.random() * (b - a); }
         // each state: current tone (0 or 1), when its next change starts
         var tone = [], next = [], from = [], startAt = [];
@@ -385,10 +385,10 @@
         }
         document.addEventListener('visibilitychange', update);
         if ('IntersectionObserver' in window) {
-          new IntersectionObserver(function (e) { visible = e[0].isIntersecting; update(); }).observe(fig);
+          new IntersectionObserver(function (e) { visible = e[0].isIntersecting; update(); }).observe(host);
         }
         update();
-      }).catch(function () { /* no map; the photo stays as before */ });
+      }).catch(function () { /* no map; the closing line stays as before */ });
     })();
   </script>
 

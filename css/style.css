@@ -105,7 +105,7 @@ p {
 main {
   position: relative;
   z-index: 1;
-  padding: 4rem 0 4rem;
+  padding: 4rem 0 6.5rem; /* bottom: room for the faint U.S. map under the closing line */
 }
 
 /* Faint dotted world map in the gap between the bio and the papers,
@@ -450,16 +450,10 @@ body {
 
 .talk-photo {
   max-width: 18.75rem;
-  margin: 3.5rem auto 2.25rem; /* the tilted U.S. map stays within the photo's height */
-}
-
-.talk-photo {
-  position: relative; /* the U.S. map sits behind the photo */
+  margin: 3.5rem auto 2rem; /* extra space below the last research entry */
 }
 
 .talk-photo img {
-  position: relative;
-  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
@@ -467,19 +461,25 @@ body {
   background: var(--accent-soft);
 }
 
-/* Dotted U.S. map behind the talk photo (drawn by a script); states slowly shift tone.
+/* Dotted U.S. map, faint, behind the closing line (drawn by a script); states slowly shift tone.
    Tilted back like the world map, but seen from the table's bottom-right corner
-   (rotateZ is the world map's -10deg mirrored). top = how low it sits behind the photo. */
-.talk-photo canvas.us-map {
+   (rotateZ is the world map's -10deg mirrored). Its top edge sits just above the text;
+   top = how far above; width = size. */
+.cv-note {
+  position: relative;
+}
+
+.cv-note canvas.us-map {
   position: absolute;
   left: 50%;
-  top: 62%;
-  width: min(34rem, 100vw);
+  top: -0.35rem;
+  width: min(20rem, 85vw);
   height: auto;
-  transform: translate(-50%, -50%) perspective(1000px) rotateX(64deg) rotateZ(10deg);
-  opacity: 0.24;
+  transform: translateX(-50%) perspective(1000px) rotateX(64deg) rotateZ(10deg);
+  transform-origin: 50% 0%;
+  opacity: 0.2;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
 
 /* Closing note pointing to the CV */
@@ -584,7 +584,7 @@ body {
   }
 
   main {
-    padding: 2rem 0 3rem;
+    padding: 2rem 0 5rem; /* bottom: room for the U.S. map under the closing line */
   }
 
   .intro {
@@ -617,13 +617,5 @@ body {
     font-size: 1.1rem; /* same as the bio on phones */
   }
 
-  /* On phones the photo fills the width, so the U.S. map behind it would barely show */
-  .talk-photo canvas.us-map {
-    display: none;
-  }
-
-  .talk-photo {
-    margin: 3rem auto 2rem;
-  }
 
 }
