@@ -27,7 +27,7 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=29"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <link rel="stylesheet" href="css/style.css?v=30"><!-- bump v when style.css changes, so browsers fetch the new one -->
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -192,13 +192,15 @@
   </script>
 
   <script>
-    // Living map: redraws the dotted world map on a canvas and lets the dots
-    // rise and fall in two slow, overlapping waves, like gentle terrain.
+    // Living map: redraws the dotted world map on a canvas. A few spots on land
+    // slowly swell into peaks, like hills, then sink back; as one settles, a new
+    // one starts elsewhere. Raised dots grow a little brighter and larger.
     // The canvas takes the same tilt, size, color and strength as the static map,
     // which stays in place for visitors who ask their device to reduce motion.
-    // AMP = how high a dot rises (map units; dots are 5 apart); SPEED = wave speed.
+    // PEAKS = hills at a time; HEIGHT = peak height (map units; dots are 5 apart);
+    // WIDTH = hill radius range; LIFE = seconds for a hill to rise and fall.
     (function () {
-      var AMP = 9, SPEED = 1, LEVELS = 8, FPS = 30;
+      var PEAKS = 6, HEIGHT = 22, WIDTH = [28, 60], LIFE = [7, 12], LEVELS = 8, FPS = 30;
       var wrap = document.querySelector('.world-map-wrap');
       var staticMap = wrap && wrap.querySelector('.world-map');
       if (!staticMap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -212,10 +214,23 @@
         var re = /M([\d.]+) ([\d.]+)h0/g, m, xs = [], ys = [];
         while ((m = re.exec(svg))) { xs.push(+m[1]); ys.push(+m[2]); }
         if (!xs.length) return;
-        var n = xs.length;
+        var n = xs.length, lift = new Float32Array(n);
         var color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1f4277';
         wrap.appendChild(canvas);
         staticMap.style.display = 'none';
+
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        // A hill centred on a random land dot, starting at time `at` (seconds)
+        function newPeak(at) {
+          var i = Math.floor(Math.random() * n);
+          return { x: xs[i], y: ys[i], r: rand(WIDTH[0], WIDTH[1]), life: rand(LIFE[0], LIFE[1]), at: at };
+        }
+        var peaks = [];
+        for (var p = 0; p < PEAKS; p++) {
+          var pk = newPeak(0);
+          pk.at = -Math.random() * pk.life; // staggered, so hills are at different stages from the start
+          peaks.push(pk);
+        }
 
         var scale = 1;
         function resize() {
@@ -227,25 +242,35 @@
         }
 
         function draw(time) {
-          var t = time * 0.001 * SPEED, s = scale, R = 1.3;
+          var t = time * 0.001, s = scale, R = 1.3, i, q;
+          for (i = 0; i < n; i++) lift[i] = 0;
+          for (q = 0; q < peaks.length; q++) {
+            var pk = peaks[q], age = (t - pk.at) / pk.life;
+            if (age >= 1) { peaks[q] = pk = newPeak(t); age = 0; }
+            if (age < 0) continue;
+            // rise and fall smoothly: 0 -> 1 -> 0 over the hill's life
+            var env = Math.sin(Math.PI * age); env = env * env;
+            var r2 = 2 * pk.r * pk.r / 4, reach = pk.r * 1.6;
+            for (i = 0; i < n; i++) {
+              var dx = xs[i] - pk.x; if (dx > reach || dx < -reach) continue;
+              var dy = ys[i] - pk.y; if (dy > reach || dy < -reach) continue;
+              lift[i] += env * Math.exp(-(dx * dx + dy * dy) / r2);
+            }
+          }
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           ctx.fillStyle = color;
           var paths = [];
           for (var k = 0; k < LEVELS; k++) paths.push(new Path2D());
-          for (var i = 0; i < n; i++) {
-            var x = xs[i], y = ys[i];
-            // two slow waves crossing at an angle: a rolling, terrain-like swell (0 to 1)
-            var h = 0.6 * Math.sin(x * 0.011 + y * 0.005 - t * 0.55)
-                  + 0.4 * Math.sin(x * 0.006 - y * 0.017 - t * 0.33 + 1.7);
-            var lift = (h + 1) / 2;
-            var k2 = Math.min(LEVELS - 1, Math.floor(lift * LEVELS));
-            var r = R * (0.85 + 0.35 * lift) * s;
-            var px = x * s, py = (y - lift * AMP) * s;
-            paths[k2].moveTo(px + r, py);
-            paths[k2].arc(px, py, r, 0, 6.2832);
+          for (i = 0; i < n; i++) {
+            var l = lift[i] > 1 ? 1 : lift[i];
+            var lev = Math.min(LEVELS - 1, Math.floor(l * LEVELS));
+            var rad = R * (1 + 0.45 * l) * s;
+            var px = xs[i] * s, py = (ys[i] - l * HEIGHT) * s;
+            paths[lev].moveTo(px + rad, py);
+            paths[lev].arc(px, py, rad, 0, 6.2832);
           }
           for (var j = 0; j < LEVELS; j++) {
-            ctx.globalAlpha = 0.45 + 0.55 * (j + 0.5) / LEVELS; // raised dots a little brighter
+            ctx.globalAlpha = j === 0 ? 0.75 : 0.75 + 0.25 * (j + 0.5) / LEVELS; // flat map as before; peaks brighter
             ctx.fill(paths[j]);
           }
           ctx.globalAlpha = 1;

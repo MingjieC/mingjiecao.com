@@ -158,6 +158,7 @@ canvas.world-map--live {
   -webkit-mask: none;
   mask: none;
   height: auto;
+  opacity: 0.105; /* flat dots drawn at 75%, so the flat map matches the static one (0.08); peaks a touch stronger */
 }
 
 /* Very faint even dot grid continuing below the map. It fades in
