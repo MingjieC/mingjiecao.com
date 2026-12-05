@@ -105,7 +105,7 @@ p {
 main {
   position: relative;
   z-index: 1;
-  padding: 4rem 0 6.5rem; /* bottom: room for the faint U.S. map under the closing line */
+  padding: 4rem 0 4rem;
 }
 
 /* Faint dotted world map in the gap between the bio and the papers,
@@ -461,25 +461,30 @@ body {
   background: var(--accent-soft);
 }
 
-/* Dotted U.S. map, faint, behind the closing line (drawn by a script); states slowly shift tone.
+/* Faint dotted U.S. map at the foot of the page (drawn by a script); states slowly shift tone.
+   A band from just above the closing line to the bottom of the page clips it, so the map
+   starts behind "Thank you for visiting" and runs off the bottom edge, under the footer.
    Tilted back like the world map, but seen from the table's bottom-right corner
-   (rotateZ is the world map's -10deg mirrored). Its top edge sits just above the text;
-   top = how far above; width = size. */
-.cv-note {
-  position: relative;
+   (rotateZ is the world map's -10deg mirrored). width = size. */
+.us-map-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.cv-note canvas.us-map {
+.us-map-band canvas {
   position: absolute;
   left: 50%;
-  top: -0.35rem;
-  width: min(20rem, 85vw);
+  top: 0;
+  width: min(42rem, 100vw);
   height: auto;
   transform: translateX(-50%) perspective(1000px) rotateX(64deg) rotateZ(10deg);
   transform-origin: 50% 0%;
   opacity: 0.2;
-  pointer-events: none;
-  z-index: -1;
 }
 
 /* Closing note pointing to the CV */
@@ -493,6 +498,8 @@ body {
 /* ---------- Footer ---------- */
 
 .site-footer {
+  position: relative;
+  z-index: 1; /* above the U.S. map that runs under it */
   border-top: 1px solid var(--rule);
   font-family: var(--font-sans);
   font-size: 0.8rem;
@@ -584,7 +591,7 @@ body {
   }
 
   main {
-    padding: 2rem 0 5rem; /* bottom: room for the U.S. map under the closing line */
+    padding: 2rem 0 3rem;
   }
 
   .intro {
