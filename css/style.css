@@ -455,7 +455,7 @@ body {
 
 .talk-photo {
   max-width: 18.75rem;
-  margin: 0 auto 2rem;
+  margin: 3.5rem auto 2rem; /* extra space below the last research entry */
 }
 
 .talk-photo img {
