@@ -356,6 +356,8 @@ body {
 }
 
 .paper-authorship {
+  display: block; /* always on its own line under the title, for every entry */
+  margin-top: 0.2rem;
   font-family: var(--font-sans);
   font-size: 0.85rem; /* same as .paper-meta: both are gray details about the paper */
   font-weight: 400;
