@@ -450,7 +450,7 @@ body {
 
 .talk-photo {
   max-width: 18.75rem;
-  margin: 4.75rem auto 3.5rem; /* room for the U.S. map behind the photo */
+  margin: 3.5rem auto 2.25rem; /* the tilted U.S. map stays within the photo's height */
 }
 
 .talk-photo {
@@ -467,14 +467,16 @@ body {
   background: var(--accent-soft);
 }
 
-/* Dotted U.S. map behind the talk photo (drawn by a script); states slowly shift tone */
+/* Dotted U.S. map behind the talk photo (drawn by a script); states slowly shift tone.
+   Tilted back like the world map, but seen from the table's bottom-right corner
+   (rotateZ is the world map's -10deg mirrored). top = how low it sits behind the photo. */
 .talk-photo canvas.us-map {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: min(40rem, 100vw);
+  top: 62%;
+  width: min(34rem, 100vw);
   height: auto;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) perspective(1000px) rotateX(64deg) rotateZ(10deg);
   opacity: 0.24;
   pointer-events: none;
   z-index: 0;
