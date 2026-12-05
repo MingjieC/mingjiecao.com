@@ -343,6 +343,7 @@ body {
 /* Last paper before the next section heading: the heading's own line separates them */
 .paper:has(+ h2) {
   border-bottom: 0;
+  padding-bottom: 0.75rem; /* tighter gap before the next section heading */
 }
 
 .paper-title a {
