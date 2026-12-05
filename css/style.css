@@ -151,6 +151,15 @@ body {
   mask: url("../images/world-map.svg?v=4") no-repeat center / 100% 100%;
 }
 
+/* Animated version of the map (drawn by a script): same tilt, size and strength,
+   but the dots are drawn on a canvas instead of cut out of a colored block */
+canvas.world-map--live {
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  height: auto;
+}
+
 /* Very faint even dot grid continuing below the map. It fades in
    under the map, fades out toward the bottom of the page, and is
    lighter behind the text column so reading stays clean. */
