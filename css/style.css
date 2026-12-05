@@ -346,6 +346,11 @@ body {
   padding-bottom: 0.75rem; /* tighter gap before the next section heading */
 }
 
+/* Section heading that follows a paper (Work in Progress): smaller top margin than other headings */
+.paper + h2 {
+  margin-top: 2.25rem;
+}
+
 .paper-title a {
   color: var(--text);
   text-decoration: none;
