@@ -395,6 +395,7 @@ body {
   padding: 0 0 1.75rem;
   margin: 0 0 1.75rem;
   border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 2.5rem; /* room above a project opened from a CV link */
 }
 
 .paper:last-child {
