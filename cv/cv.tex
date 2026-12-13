@@ -67,12 +67,16 @@
     #1 & #2
   \end{tabularx}\par\vspace{2pt}}
 
-% \paper[authorship]{Title}{PDF link for the (black) title, may be empty}{Status / notes}
+% \paper[authorship]{Title}{Link for the (black) title, may be empty}{Status / notes}
+% Hanging indent: the title starts at the margin; its wrapped lines and the notes
+% below sit \paperindent to the right, so each entry reads as one block.
+\newlength{\paperindent}\setlength{\paperindent}{1.2em}
 \newcommand{\paper}[4][]{%
-  \par\noindent``\if\relax\detokenize{#3}\relax #2\else\href{#3}{\color{black}#2}\fi.''%
+  \par\noindent\hangindent=\paperindent\hangafter=1
+  ``\if\relax\detokenize{#3}\relax #2\else\href{#3}{\color{black}#2}\fi.''%
   \if\relax\detokenize{#1}\relax\else\ {\color{muted}(#1)}\fi
   \par\nopagebreak
-  {\color{muted}\small #4\par}
+  {\leftskip=\paperindent\color{muted}\small #4\par}
   \vspace{6pt}}
 
 \setlist[itemize]{leftmargin=1.2em, itemsep=1pt, topsep=2pt, label=\textbullet}
