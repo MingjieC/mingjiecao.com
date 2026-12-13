@@ -625,7 +625,7 @@
             add(
               eye(loc),
               rad * (0.35 + 0.65 * bud) * (1 - 0.65 * gather),
-              tone(j === spans ? teal : navy, gold, pulse),
+              tone(j === spans ? teal : tone(navy, blue, 0.55), gold, pulse), // softer than navy, close to the data points' blue
               opacity,
               1 + pulse,
             );
@@ -796,8 +796,8 @@
           // still brightens it with a soft glow.
           const size = 0.9 * r;
           if (node > 1.02) glow(p, size * 3.4, col, 0.2 * (node - 1) * a);
-          dot(p, size + 1.6, paper, 1.2 * a);
-          dot(p, size, col, 1.15 * a);
+          dot(p, size + 1.6, paper, 0.8 * a);
+          dot(p, size, col, 0.72 * a); // partly see-through, so the nodes sit back with the links
         } else {
           if (r > 4.75) glow(p, r * 2.8, col, 0.11 * a);
           dot(p, r, col, a);
