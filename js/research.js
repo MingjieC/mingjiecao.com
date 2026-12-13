@@ -1,4 +1,4 @@
-// Research in Motion — one continuous 23-second loop.
+// Research in Motion — one continuous 24-second loop.
 (function () {
   function research(canvas) {
     // A fixed-height stage opens sideways from the phone layout to the desktop divider.
@@ -311,8 +311,17 @@
     const trim = 0.5,
       extra = 3.5,
       duration = D - 6 - trim + extra;
+    // HOLD = extra seconds on the regression. Around the moment the fitted line is
+    // complete (where the loop wraps), scene time eases down to half speed and back
+    // over HOLD * 3 seconds, so everything keeps moving, just more slowly.
+    const HOLD = 1;
     function draw(time) {
-      const elapsed = duration * fract(time / duration);
+      const loop = duration + HOLD;
+      let raw = loop * fract(time / loop);
+      if (raw >= loop / 2) raw -= loop; // measured from the loop's seam
+      const stretch = ease(-HOLD / 2, (5 * HOLD) / 2, raw);
+      const signed = raw - HOLD / 2 - HOLD * stretch;
+      const elapsed = ((signed % duration) + duration) % duration;
       const rampTime = (x, width = 1) => (x <= 0 ? 0 : x < width ? (x * x) / (2 * width) : x - width / 2);
       // Insert the comparison without speeding up the later scenes.
       const clock =
@@ -829,7 +838,7 @@
       c.fillRect(0, 0, W, H);
       c.globalCompositeOperation = 'source-over';
     }
-    return { draw, duration };
+    return { draw, duration: duration + HOLD };
   }
 
   const panel = document.querySelector('.research');
