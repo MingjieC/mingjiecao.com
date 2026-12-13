@@ -479,7 +479,7 @@
       // The page is not quite flat: two slow waves roll across it, lifting it
       // toward and away from the viewer (WAVE = height in px; the first wave
       // runs along the lines, the second, smaller one runs diagonally).
-      const WAVE = 46 + 16 * wide; // a little gentler on phones, where the page fills more of the strip
+      const WAVE = 33 + 12 * wide; // a little gentler on phones, where the page fills more of the strip
       function lift(x, y) {
         return (
           WAVE * sin(0.0092 * x - 1.15 * reading + 0.5) +
