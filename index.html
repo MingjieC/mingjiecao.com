@@ -83,7 +83,7 @@
       <h2>Working Papers</h2>
 
       <!-- To add a paper: copy one <article> block and edit it (abstract, PDF). Put PDFs in files/. -->
-      <article class="paper">
+      <article class="paper" id="analysts-geopolitics">
         <h3 class="paper-title"><a href="files/Cao_Do_Analysts_Understand_Geopolitics.pdf" target="_blank" rel="noopener">Do Analysts Understand Geopolitics? Evidence from Foreign Demand Shocks</a> <span class="paper-authorship">(sole-authored, second-year summer paper)</span></h3>
         <div class="paper-actions">
           <details>
@@ -96,7 +96,7 @@
         </div>
       </article>
 
-      <article class="paper">
+      <article class="paper" id="geopolitical-exposure">
         <h3 class="paper-title"><a href="files/Cao_Measuring_Firm-Level_Geopolitical_Exposure.pdf" target="_blank" rel="noopener">Measuring Firm-Level Geopolitical Exposure</a> <span class="paper-authorship">(sole-authored, first-year summer paper)</span></h3>
         <div class="paper-actions">
           <details>
@@ -173,12 +173,13 @@
       update();
     })();
 
-    // Links from the CV open the page at a project (e.g. #materiality-line):
-    // expand that project's summary so it is already showing.
+    // Links from the CV open the page at a paper or project (e.g. #materiality-line).
+    // A work-in-progress project (no PDF) opens with its summary showing; a working
+    // paper arrives closed, so the visitor can choose the abstract or the PDF.
     (function () {
       function openTarget() {
         var el = location.hash && document.getElementById(location.hash.slice(1));
-        var details = el && el.querySelector('details');
+        var details = el && !el.querySelector('.paper-links') && el.querySelector('details');
         if (details) details.open = true;
       }
       window.addEventListener('hashchange', openTarget);
