@@ -346,11 +346,14 @@ body {
 
 
 
-/* ---------- Animated research divider ---------- */
+/* ---------- Animated research divider ----------
+   Decorative, like the maps: no controls, not clickable, loops on its own.
+   It fades in once it is on screen (js/research.js adds .is-visible). */
 
 .research {
   position: relative;
   margin: 0.4rem auto 0;
+  pointer-events: none;
 }
 
 .research canvas {
@@ -358,44 +361,26 @@ body {
   width: 100%;
   height: auto;
   opacity: 0.4;
-  cursor: pointer;
 }
 
 .research:not([hidden]) + h2 {
   margin-top: 0.6rem;
 }
 
-.research button {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  background: none;
-  color: var(--accent);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.2s;
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready .research {
+    opacity: 0;
+    transition: opacity 1.6s ease-out; /* same fade as the maps */
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  .reveal-ready .research.is-visible {
+    opacity: 1;
+  }
 }
 
-.research button svg {
-  width: 12px;
-  fill: currentColor;
-}
-
-.research:is(:hover, :focus-within) button {
-  opacity: 0.6;
-}
-
-@media (hover: none) {
-  .research button { opacity: 0.4; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .research button { transition: none; opacity: 0.5; }
+@media print {
+  .reveal-ready .research { opacity: 1 !important; }
 }
 
 /* ---------- Papers ---------- */

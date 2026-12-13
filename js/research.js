@@ -708,7 +708,6 @@
 
   const panel = document.querySelector('.research');
   const canvas = panel.querySelector('canvas');
-  const toggle = panel.querySelector('button');
   if (!canvas.getContext('2d')) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -739,10 +738,6 @@
     cancelAnimationFrame(frame);
     prior = 0;
     if (playing && visible && !document.hidden) frame = requestAnimationFrame(tick);
-    toggle.title = playing ? 'Pause animation' : 'Play animation';
-    toggle.setAttribute('aria-label', toggle.title);
-    const path = playing ? 'M3 2h3v12H3zM10 2h3v12h-3z' : 'M3 1L15 8 3 15Z';
-    toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="' + path + '"/></svg>';
   }
 
   panel.hidden = false;
@@ -750,10 +745,6 @@
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(panel);
   else window.addEventListener('resize', resize);
 
-  canvas.onclick = toggle.onclick = function () {
-    playing = !playing;
-    update();
-  };
   document.addEventListener('visibilitychange', update);
   reduced.addEventListener('change', function () {
     playing = !reduced.matches;
@@ -763,7 +754,19 @@
     new IntersectionObserver(function ([entry]) {
       visible = entry.isIntersecting;
       update();
+      if (visible) reveal();
     }).observe(canvas);
+  } else reveal();
+
+  // Fade in once, like the rest of the page: on load it follows the intro
+  // (starting about 0.5s in); later, when scrolled to, it fades in right away.
+  function reveal() {
+    if (panel.classList.contains('is-visible')) return;
+    const wait = Math.max(0, 0.5 - performance.now() / 1000);
+    panel.style.setProperty('--reveal-delay', wait.toFixed(2) + 's');
+    requestAnimationFrame(function () {
+      panel.classList.add('is-visible');
+    });
   }
   update();
 })();

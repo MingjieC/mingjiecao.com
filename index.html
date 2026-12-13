@@ -27,8 +27,8 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=48"><!-- bump v when style.css changes, so browsers fetch the new one -->
-  <script defer src="js/research.js?v=1"></script>
+  <link rel="stylesheet" href="css/style.css?v=49"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <script defer src="js/research.js?v=2"></script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -73,10 +73,10 @@
         </div>
       </section>
 
-      <figure class="research" hidden>
-        <canvas id="methods" width="2240" height="420" role="img" aria-label="Illustrative data points trace a regression, show two parallel trends diverging after an intervention, flow through a neural network, form clusters, spell “Higher tariffs raised input costs.” in a fictional report, then return to the regression."></canvas>
-        <button type="button" aria-controls="methods" aria-label="Pause animation"></button>
-      </figure>
+      <!-- Animated research divider (decorative, like the maps): fades in on load, loops on its own -->
+      <div class="research" aria-hidden="true" hidden>
+        <canvas id="methods" width="2240" height="420"></canvas>
+      </div>
 
       <!-- ============ WORKING PAPERS ============ -->
       <h2>Working Papers</h2>
