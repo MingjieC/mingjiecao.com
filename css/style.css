@@ -344,6 +344,11 @@ body {
   line-height: 1.5;
 }
 
+/* Keeps a short phrase on one line (e.g. "McGill University" in the title on phones) */
+.nowrap {
+  white-space: nowrap;
+}
+
 
 
 /* ---------- Animated research divider ----------
@@ -541,6 +546,7 @@ body {
   color: var(--text);
   text-align: center;
   margin: 0;
+  text-wrap: balance; /* on phones, no lone "CV." on the second line */
 }
 
 /* ---------- Footer ---------- */
