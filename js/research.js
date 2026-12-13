@@ -193,8 +193,10 @@
         n = i % M,
         u = (n + 0.065 + 0.87 * rnd(i + 89)) / M,
         // Cluster membership follows the place on the network only loosely, so
-        // neighbouring points can end up in different clumps.
-        g = max(0, min(2, floor(3 * (u + 0.42 * (rnd(i + 611) - 0.5)))));
+        // neighbouring points can end up in different clumps. The clumps are of
+        // unequal size (about 30%, 38% and 32% of the points).
+        mixed = max(0, min(0.999, u + 0.42 * (rnd(i + 611) - 0.5))),
+        g = mixed < 0.29 ? 0 : mixed < 0.69 ? 1 : 2;
       return {
         i,
         k,
@@ -213,17 +215,29 @@
     // unlabeled clumps; three centroids start off-centre; each round assigns every
     // point to its nearest centroid, then moves each centroid to the mean of its
     // points. The rounds are computed here once, on each point's resting place.
-    const spreadX = 0.26 * clusterGap,
-      spreadY = 46;
+    // Each clump has its own place, width (x, as a share of clusterGap), height (y),
+    // depth (z) and tilt, so they look like found groups rather than three copies:
+    // a tight one, a loose one, and one stretched on a diagonal.
+    const clumps = [
+      { x: -1.05, y: 24, x2: 0.17, y2: 30, z2: 30, tilt: -0.1 },
+      { x: 0, y: -22, x2: 0.25, y2: 46, z2: 55, tilt: 0.2 },
+      { x: 1.03, y: 14, x2: 0.2, y2: 34, z2: 40, tilt: -0.38 },
+    ];
     dots.forEach((d) => {
       d.ox = normal(d.i + 2311);
       d.oz = normal(d.i + 3907);
     });
-    const home = (d) => [(d.g - 1) * clusterGap + spreadX * d.ox, spreadY * d.y, 40 * d.oz];
+    const home = (d) => {
+      const c = clumps[d.g],
+        x = c.x2 * clusterGap * d.ox;
+      return [c.x * clusterGap + x, c.y + c.y2 * d.y + c.tilt * x, c.z2 * d.oz];
+    };
+    // The centres start well off (all on the left), so the first assignment is
+    // visibly wrong and points change group as the centres move.
     const seeds = [
-      [-0.45 * clusterGap, 52, 0],
-      [0.35 * clusterGap, -48, 0],
-      [0.72 * clusterGap, 44, 0],
+      [-0.6 * clusterGap, -60, 0],
+      [-0.25 * clusterGap, 60, 0],
+      [0.3 * clusterGap, -40, 0],
     ];
     {
       let centers = seeds;
@@ -483,11 +497,11 @@
       // k-means timeline: centroids appear, then three rounds of assign → update.
       const ringIn = rise(8.85, 9.35),
         ringOut = rise(11.35, 11.9);
-      const assignAt = [9.2, 10.05, 10.65],
+      const assignAt = [9.2, 10.25, 10.85],
         moveAt = [
-          [9.65, 10.1],
-          [10.35, 10.7],
-          [10.9, 11.15],
+          [9.6, 10.2],
+          [10.4, 10.8],
+          [10.95, 11.2],
         ];
       const rings = [];
       if (ringIn > 0 && ringOut < 1) {
@@ -506,12 +520,18 @@
         // The starting centroids drift with the clumps' average motion.
         const drifts = [0, 1, 2].map(clumpDrift);
         const lift = [0, 1, 2].map((j) => (drifts[0][j] + drifts[1][j] + drifts[2][j]) / 3);
-        for (let k = 0; k < 3; k++) {
+        const centre = (k, when) => {
           let m = [seeds[k][0] + lift[0], seeds[k][1] + lift[1], seeds[k][2] + lift[2]];
           moveAt.forEach(([a, b], round) => {
             const sum = sums[round][k];
-            if (sum[3]) m = vec(m, [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3]], rise(a, b));
+            if (sum[3]) m = vec(m, [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3]], ease(a, b, when));
           });
+          return m;
+        };
+        for (let k = 0; k < 3; k++) {
+          const m = centre(k, t);
+          // The path each centre has taken so far.
+          m.trail = range(28, (_, f) => centre(k, mix(moveAt[0][0], max(moveAt[0][0], t), f)));
           rings.push(m);
         }
       }
@@ -729,11 +749,15 @@
             r = mix(r, 1.5 + 3.1 * a, swirl);
             alpha = mix(alpha, 0.58 + 0.39 * b, swirl);
             // Unlabeled first, then the colour of the centroid each round assigns.
-            let label = slate;
+            let label = slate,
+              pop = 0;
             d.labels.forEach((k, round) => {
               const at = assignAt[round] + 0.28 * b;
               label = tone(label, inks[k], rise(at, at + 0.32));
+              // A brief swell when a point switches to another centre.
+              if (round && k !== d.labels[round - 1]) pop += bell((t - at - 0.16) / 0.17);
             });
+            r *= 1 + 0.6 * pop * swirl;
             col = tone(col, tone(label, navy, 0.19 * a), swirl);
           }
         }
@@ -854,6 +878,10 @@
       if (rings.length) {
         const shown = ringIn * (1 - ringOut),
           named = rise(assignAt[0], assignAt[0] + 0.4);
+        rings.forEach((m, k) => {
+          const ink = tone(navy, inks[k], 0.85 * named);
+          trace(m.trail.map((p) => eye(p)), ink, 0.38 * shown, 1.5 * grain);
+        });
         rings.forEach((m, k) => {
           const q = eye(m),
             radius = (15 + 6 * wide) * (0.55 + 0.45 * shown),
