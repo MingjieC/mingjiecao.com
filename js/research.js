@@ -476,10 +476,21 @@
       const pageX = W / 2 + 15 + 29 * sin(0.84 * reading - 0.28);
       const pageY = H / 2 - 9 * sin(0.96 * reading + 0.15);
       const pageZ = 36 * cos(0.9 * reading + 0.16);
+      // The page is not quite flat: two slow waves roll across it, lifting it
+      // toward and away from the viewer (WAVE = height in px; the first wave
+      // runs along the lines, the second, smaller one runs diagonally).
+      const WAVE = 46 + 16 * wide; // a little gentler on phones, where the page fills more of the strip
+      function lift(x, y) {
+        return (
+          WAVE * sin(0.0092 * x - 1.15 * reading + 0.5) +
+          0.42 * WAVE * sin(0.0042 * x + 0.0125 * y + 0.85 * reading + 1.9)
+        );
+      }
       function onPage(x, y) {
-        const X = x * ct + y * sl * st,
-          Y = y * cl,
-          Z = pageZ + y * sl * ct - x * st;
+        const w = lift(x, y);
+        const X = x * ct + (y * sl + w * cl) * st,
+          Y = y * cl - w * sl,
+          Z = pageZ + (y * sl + w * cl) * ct - x * st;
         const scale = 1750 / (1750 - Z);
         return [pageX + scale * (X * ca - Y * sa), pageY + scale * (X * sa + Y * ca), 0, scale];
       }
