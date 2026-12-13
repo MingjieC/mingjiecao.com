@@ -192,7 +192,9 @@
       const k = floor(i / M),
         n = i % M,
         u = (n + 0.065 + 0.87 * rnd(i + 89)) / M,
-        g = floor(n / 10);
+        // Cluster membership follows the place on the network only loosely, so
+        // neighbouring points can end up in different clumps.
+        g = max(0, min(2, floor(3 * (u + 0.42 * (rnd(i + 611) - 0.5)))));
       return {
         i,
         k,
@@ -461,11 +463,6 @@
         22 * sin(0.47 * t + g * 2.08),
         40 * sin(0.41 * t + g * 2),
       ];
-      const clumpCenter = (g) => {
-        const q = clumpDrift(g);
-        q[0] += (g - 1) * clusterGap;
-        return q;
-      };
       function place(d) {
         const h = home(d),
           q = clumpDrift(d.g);
@@ -532,16 +529,25 @@
         for (const S of strands) {
           const col = tone(blue, teal, (S.v + 1) * 0.48);
           for (let g = 0; g < 3; g++) {
-            const center = clumpCenter(g);
             const ps = range(33, (_, a) => {
               const u = (g + a) / 3,
                 p = field(u, S);
               if (!gather) return eye(p);
-              const q = [center[0] + (a - 0.5) * 0.9 * spreadX, center[1] + 30 * S.v, center[2] + 40 * sin(S.angle)];
-              return eye(vec(p, q, gather));
+              // The links loosen and drift apart as they fade, rather than
+              // collapsing onto the clumps.
+              const w = 6.1 * u + S.angle,
+                loose = ease(0, 0.7, gather);
+              return eye([
+                p[0] + loose * 38 * sin(w + 1.3 * t),
+                p[1] + loose * (34 * S.v + 22 * sin(1.7 * w - 0.9 * t)),
+                p[2] + loose * 70 * cos(w + 0.7 * t),
+              ]);
             });
             const strength = join < 1 ? ease(0.29, 0.97, opening((g + 0.5) / 3)) : net;
-            const opacity = (0.29 * strength + 0.105 * strength * strength) * (0.78 + 0.22 * cos(S.angle));
+            const opacity =
+              (0.29 * strength + 0.105 * strength * strength) *
+              (0.78 + 0.22 * cos(S.angle)) *
+              (1 - ease(0, 0.62, gather));
             trace(ps, tone(col, slate, gather), opacity, (1.22 + 0.39 * net * net) * grain);
           }
         }
@@ -629,9 +635,9 @@
             const pulse = activation(j / spans);
             const rad = 6.2 + 3 * rnd(k * 17 + j * 61) + pulse * 2.8 + 1.45 * net;
             const S = strands.find((row) => row.nodes[j] === k);
-            const u = j / spans,
-              g = min(2, floor(u * 3));
-            const loc = vec(field(u, S), clumpCenter(g), gather);
+            const u = j / spans;
+            const loc = field(u, S);
+            loc[1] += 26 * gather * sin(k * 2.1 + j);
             const bud = ease(0.27 + 0.12 * rnd(12 * j + k), 0.96, opening(u));
             const opacity = bud * (1 - ease(0.01, 0.8, gather));
             add(
@@ -644,16 +650,25 @@
           }),
         );
       }
-      // Each mote follows one trajectory for the full loop. The slight delay along
-      // the flow direction avoids a uniform start/stop at the scene boundaries.
-      function flow(x, u) {
-        const a = x + x * (1 - x) * (0.5 - u) * 0.8;
-        return mix(a, a * a * (3 - 2 * a), 0.18);
+      // From the network to the clumps, each point leaves at its own moment and
+      // takes its own curved route (through a random waypoint), so the network
+      // dissolves into a loose cloud that then settles, rather than splitting evenly.
+      function journey(d) {
+        const start = 7.45 + 0.3 * d.u + 0.55 * rnd(d.i + 313);
+        return ease(start, start + 1.05 + 0.45 * rnd(d.i + 947), t);
+      }
+      function waypoint(d, from, to) {
+        const m = vec(from, to, 0.5);
+        return [
+          m[0] + 0.5 * clusterGap * (rnd(d.i + 1717) - 0.5) * 2,
+          m[1] + 62 * normal(d.i + 2621),
+          m[2] + 150 * (rnd(d.i + 3343) - 0.5) * 2,
+        ];
       }
       const emerge = ease(11.43, 14.34, clock);
       for (const d of dots) {
         const { u, g, k, mark, S, a, b, phi } = d;
-        const swirl = flow(gather, u);
+        const swirl = gather ? journey(d) : 0;
         let r = 1.9 + 3.16 * a,
           alpha = 0.55 + 0.42 * b,
           col = b < 0.24 ? teal : blue;
@@ -691,7 +706,11 @@
           alpha = mix(alpha, 0.4 + 0.41 * a + 0.33 * signal, network);
           col = tone(col, tone(k % 3 ? blue : teal, gold, signal), network);
           if (gather) {
-            p = vec(p, place(d), swirl);
+            const to = place(d),
+              via = waypoint(d, p, to),
+              s = swirl;
+            // A quadratic curve from where the point is, through its waypoint, to its clump.
+            p = vec(vec(p, via, s), vec(via, to, s), s);
             r = mix(r, 1.5 + 3.1 * a, swirl);
             alpha = mix(alpha, 0.58 + 0.39 * b, swirl);
             // Unlabeled first, then the colour of the centroid each round assigns.
