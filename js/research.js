@@ -176,7 +176,7 @@
     const textScale = textWidth / (pen - 22 - 17 * wide);
     // Network shape: nodes per layer, input to output (two small hidden layers, tapering).
     // The layers spread over the same width whatever their number.
-    const sizes = [4, 4, 3, 2],
+    const sizes = [4, 3, 3, 2],
       spans = sizes.length - 1;
     const strands = range(L, (k, f) => ({
       k,
