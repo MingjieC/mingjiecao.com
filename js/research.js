@@ -130,6 +130,7 @@
       return [mix(p.x, q.x, f), mix(p.y, q.y, f)];
     }
     const marks = [];
+    const WORD_GAP = 8 + 9 * wide; // extra space between the dotted words, to widen the sentence
     let pen = 0;
     words.forEach((word, j) => {
       for (const ch of word) {
@@ -170,11 +171,13 @@
         }
         pen += width + 8 + wide;
       }
-      pen += 14 + 16 * wide;
+      pen += 14 + 16 * wide + WORD_GAP;
     });
+    // The letters keep their size; only the spaces between the words grow by WORD_GAP.
     const wordZoom = 1.32 + 0.06 * wide,
-      textWidth = 610 * (1 + 0.14 * wide);
-    const textScale = textWidth / (pen - 22 - 17 * wide);
+      inner = pen - (14 + 16 * wide + WORD_GAP) - (8 + wide); // the sentence's extent
+    const textScale = (610 * (1 + 0.14 * wide)) / (inner - 4 * WORD_GAP),
+      textWidth = textScale * inner;
     // Network shape: nodes per layer, input to output (two small hidden layers, tapering).
     // The layers spread over the same width whatever their number.
     const sizes = [4, 3, 3, 2],
@@ -279,10 +282,10 @@
     c.font = passageFont;
     const space = c.measureText(' ').width;
     const passage = [
-      'Sales increased in the second half of the year as orders recovered.',
-      'Changes in trade policy affected our operating margins.',
-      'We adjusted our prices and renegotiated supply contracts.',
-      'The effect varied across markets and product categories.',
+      'Net sales increased in the second half of the year as customer orders recovered across most regions.',
+      'Changes in U.S. trade policy affected our operating margins, particularly for imported components.',
+      'We adjusted our prices and renegotiated several supply contracts to offset part of the increase.',
+      'The effect varied across markets and product categories, and we expect it to continue next year.',
     ].flatMap((line, j) => {
       const extraSpace = wide * 6;
       let left = -(c.measureText(line).width + extraSpace * (line.split(' ').length - 1)) / 2;
@@ -294,7 +297,7 @@
           word,
           x,
           y: [-114 - 5 * wide, -66 - 4 * wide, 71 + 7 * wide, 119 + 8 * wide][j],
-          opacity: j === 1 || j === 2 ? 0.29 : 0.16,
+          opacity: j === 1 || j === 2 ? 0.4 : 0.25, // the two lines nearest the sentence a little stronger
         };
       });
     });
