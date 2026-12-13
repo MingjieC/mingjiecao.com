@@ -350,7 +350,7 @@
           42 - 51 * (u - 0.5) + 9 * sin(10 * u - elapsed * 0.86) + 4 * sin(18 * u + elapsed * 0.75);
         const effect = control
           ? 0
-          : ease(2.32 + 0.4 * x, 3.7 + 0.4 * x, elapsed) * (52 * ease(0, 0.23, x) + 36 * x);
+          : ease(2.32 + 0.4 * x, 3.7 + 0.4 * x, elapsed) * (72 * ease(0, 0.23, x) + 30 * x); // jump at the intervention + later drift
         return common + (control ? 47 : -47) - effect;
       }
       // Two left-to-right passes, shared by the nodes and the dots on the links.
