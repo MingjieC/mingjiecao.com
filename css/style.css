@@ -115,14 +115,14 @@ main {
   padding: 4rem 0 4rem;
 }
 
-/* Faint dotted world map above the presentation photo,
-   tilted back like a map lying on a table seen from its bottom-left corner.
-   opacity = strength; rotateX = how steeply it leans away;
-   rotateZ = how much it turns (negative lifts the right side). */
 body {
   overflow-x: clip; /* the map band is full window width; never let it cause sideways scrolling */
 }
 
+/* Faint dotted world map above the presentation photo,
+   tilted back like a map lying on a table seen from its bottom-left corner.
+   opacity = strength; rotateX = how steeply it leans away;
+   rotateZ = how much it turns (negative lifts the right side). */
 .map-anchor {
   position: relative;
   height: 0;
@@ -352,7 +352,7 @@ body {
 
 .research {
   position: relative;
-  margin: 1.9rem auto 0; /* room above for the scroll drift (up to 28px) */
+  margin: 1.85rem auto 0; /* even with the space below at rest; leaves room for the scroll drift (up to 28px) */
   pointer-events: none;
 }
 
@@ -365,7 +365,7 @@ body {
 }
 
 .research:not([hidden]) + h2 {
-  margin-top: 2.1rem; /* room below for the scroll drift */
+  margin-top: 1.75rem; /* room below for the scroll drift */
 }
 
 @media (prefers-reduced-motion: no-preference) {

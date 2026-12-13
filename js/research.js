@@ -332,13 +332,16 @@
       c.globalAlpha = 1;
       c.lineCap = 'round';
       c.lineJoin = 'round';
-      c.fillStyle = paper;
-      c.fillRect(0, 0, W, H);
+      // Transparent background, so the page's faint dot grid shows through.
+      c.clearRect(0, 0, W, H);
       glow([(510 + 150 * sin(phase * 2)) * span, V * (165 + 45 * sin(phase * 3))], 350 * span, teal, 0.046);
       glow([(920 - 130 * sin(phase)) * span, V * 238], 322 * span, blue, 0.037);
+      // Feather the glow at the top and bottom by erasing (not painting over) the edges.
       c.globalAlpha = 1;
+      c.globalCompositeOperation = 'destination-out';
       c.fillStyle = fade;
       c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over';
       // The regression gives way to two floating bands of observations.
       function fit(u) {
         return [(u - 0.5) * run, (-214 + 11.5 * sin(phase * 2)) * (u - 0.5), (u - 0.5) * 128];
@@ -721,9 +724,12 @@
           dot(p, r, col, a);
         }
       }
+      // Fade everything out toward the left and right ends, again by erasing.
       c.globalAlpha = 1;
+      c.globalCompositeOperation = 'destination-out';
       c.fillStyle = wash;
       c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over';
     }
     return { draw, duration };
   }
@@ -781,19 +787,24 @@
   } else reveal();
 
   // Like the maps, the divider scrolls a little slower than the page (a gentle
-  // parallax). It sits exactly in its spot when it is mid-screen and lags slightly
-  // around that. LAG = how much slower it moves (the maps use 0.15);
-  // MAX = the most it drifts (px), so it never runs into the text above or below.
+  // parallax). It sits exactly in its spot at REST (share of the window height,
+  // from the top; about where it is when the page opens on a computer), so the
+  // first view is evenly spaced, and lags slightly around that.
+  // LAG = how much slower it moves (the maps use 0.15);
+  // MAX = the most it drifts, as a share of the strip's height (28px on a computer,
+  // less on phones where the strip is shorter), so it never runs into the text.
   const LAG = 0.15,
-    MAX = 28;
+    MAX = 0.29,
+    REST = 0.77;
   function drift() {
     if (reduced.matches) {
       canvas.style.transform = '';
       return;
     }
     const box = panel.getBoundingClientRect();
-    const fromMiddle = box.top + box.height / 2 - window.innerHeight / 2;
-    const y = Math.max(-MAX, Math.min(MAX, -fromMiddle * LAG));
+    const fromRest = box.top + box.height / 2 - window.innerHeight * REST;
+    const limit = MAX * box.height;
+    const y = Math.max(-limit, Math.min(limit, -fromRest * LAG));
     canvas.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
   }
   window.addEventListener('scroll', drift, { passive: true });
