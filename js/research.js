@@ -320,13 +320,21 @@
     // complete (where the loop wraps), scene time eases down to half speed and back
     // over HOLD * 3 seconds, so everything keeps moving, just more slowly.
     const HOLD = 1;
+    // SLOW = seconds added to the network-to-clusters dissolve. Within a window of
+    // SLOW_SPAN seconds starting at SLOW_AT, the whole film eases down to about
+    // 60% speed and back, so the dissolve plays out more gently.
+    const SLOW = 0.9,
+      SLOW_AT = 10.85,
+      SLOW_SPAN = 3.2;
     function draw(time) {
-      const loop = duration + HOLD;
+      const total = duration + SLOW,
+        loop = total + HOLD;
       let raw = loop * fract(time / loop);
       if (raw >= loop / 2) raw -= loop; // measured from the loop's seam
       const stretch = ease(-HOLD / 2, (5 * HOLD) / 2, raw);
       const signed = raw - HOLD / 2 - HOLD * stretch;
-      const elapsed = ((signed % duration) + duration) % duration;
+      const real = ((signed % total) + total) % total;
+      const elapsed = real - SLOW * ease(SLOW_AT, SLOW_AT + SLOW_SPAN, real);
       const rampTime = (x, width = 1) => (x <= 0 ? 0 : x < width ? (x * x) / (2 * width) : x - width / 2);
       // Insert the comparison without speeding up the later scenes.
       const clock =
@@ -547,7 +555,7 @@
             const opacity =
               (0.29 * strength + 0.105 * strength * strength) *
               (0.78 + 0.22 * cos(S.angle)) *
-              (1 - ease(0, 0.62, gather));
+              (1 - ease(0, 0.8, gather));
             trace(ps, tone(col, slate, gather), opacity, (1.22 + 0.39 * net * net) * grain);
           }
         }
@@ -578,10 +586,17 @@
       // toward and away from the viewer (WAVE = height in px; the first wave
       // runs along the lines, the second, smaller one runs diagonally).
       const WAVE = 33 + 12 * wide; // a little gentler on phones, where the page fills more of the strip
+      // To keep it from looking machine-made, the main wave's height swells and
+      // fades across the page, its crests bunch up and spread out, and a third,
+      // slower ripple crosses at another angle.
       function lift(x, y) {
+        const swell = 0.68 + 0.32 * sin(0.0023 * x - 0.0061 * y + 0.37 * reading + 1.1);
+        const bend = 1.05 * sin(0.0033 * x + 0.0047 * y + 0.41 * reading);
         return (
-          WAVE * sin(0.0092 * x - 1.15 * reading + 0.5) +
-          0.42 * WAVE * sin(0.0042 * x + 0.0125 * y + 0.85 * reading + 1.9)
+          WAVE *
+          (0.78 * swell * sin(0.0088 * x + bend - 1.1 * reading + 0.5) +
+            0.38 * sin(0.0045 * x + 0.0121 * y + 0.83 * reading + 1.9) +
+            0.26 * sin(-0.0027 * x + 0.0205 * y - 0.62 * reading + 4.1))
         );
       }
       // The whole page is drawn a little smaller to fit the shorter frame,
@@ -654,8 +669,8 @@
       // takes its own curved route (through a random waypoint), so the network
       // dissolves into a loose cloud that then settles, rather than splitting evenly.
       function journey(d) {
-        const start = 7.45 + 0.3 * d.u + 0.55 * rnd(d.i + 313);
-        return ease(start, start + 1.05 + 0.45 * rnd(d.i + 947), t);
+        const start = 7.4 + 0.25 * d.u + 0.6 * rnd(d.i + 313);
+        return ease(start, start + 1.15 + 0.45 * rnd(d.i + 947), t);
       }
       function waypoint(d, from, to) {
         const m = vec(from, to, 0.5);
@@ -860,7 +875,7 @@
       c.fillRect(0, 0, W, H);
       c.globalCompositeOperation = 'source-over';
     }
-    return { draw, duration: duration + HOLD };
+    return { draw, duration: duration + SLOW + HOLD };
   }
 
   const panel = document.querySelector('.research');
