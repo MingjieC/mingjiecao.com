@@ -791,11 +791,13 @@
       particles.sort((a, b) => a.p[2] - b.p[2]);
       for (const { p, r, col, a, node } of particles) {
         if (node) {
-          glow(p, r * 3.6, col, a * (0.1 + 0.18 * (node - 1)));
-          dot(p, r + 3.6, paper, 1.5 * a);
-          dot(p, r + 1.9, col, 1.17 * a);
-          dot(p, r - 0.3, paper, 1.65 * a);
-          dot(p, r - 2.55, col, 1.26 * a);
+          // Network nodes: a plain solid dot, a little larger than the data points,
+          // with a thin paper edge to separate it from the links behind. The pulse
+          // still brightens it with a soft glow.
+          const size = 0.9 * r;
+          if (node > 1.02) glow(p, size * 3.4, col, 0.2 * (node - 1) * a);
+          dot(p, size + 1.6, paper, 1.2 * a);
+          dot(p, size, col, 1.15 * a);
         } else {
           if (r > 4.75) glow(p, r * 2.8, col, 0.11 * a);
           dot(p, r, col, a);
