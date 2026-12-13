@@ -758,6 +758,27 @@
     }).observe(canvas);
   } else reveal();
 
+  // Like the maps, the divider scrolls a little slower than the page (a gentle
+  // parallax). It sits exactly in its spot when it is mid-screen and lags slightly
+  // around that. LAG = how much slower it moves (the maps use 0.15);
+  // MAX = the most it drifts (px), so it never runs into the text above or below.
+  const LAG = 0.15,
+    MAX = 28;
+  function drift() {
+    if (reduced.matches) {
+      canvas.style.transform = '';
+      return;
+    }
+    const box = panel.getBoundingClientRect();
+    const fromMiddle = box.top + box.height / 2 - window.innerHeight / 2;
+    const y = Math.max(-MAX, Math.min(MAX, -fromMiddle * LAG));
+    canvas.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+  }
+  window.addEventListener('scroll', drift, { passive: true });
+  window.addEventListener('resize', drift);
+  reduced.addEventListener('change', drift);
+  drift();
+
   // Fade in once, like the rest of the page: on load it follows the intro
   // (starting about 0.5s in); later, when scrolled to, it fades in right away.
   function reveal() {

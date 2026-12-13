@@ -352,7 +352,7 @@ body {
 
 .research {
   position: relative;
-  margin: 0.4rem auto 0;
+  margin: 1.9rem auto 0; /* room above for the scroll drift (up to 28px) */
   pointer-events: none;
 }
 
@@ -361,10 +361,11 @@ body {
   width: 100%;
   height: auto;
   opacity: 0.4;
+  will-change: transform; /* js/research.js lets it lag slightly as the page scrolls */
 }
 
 .research:not([hidden]) + h2 {
-  margin-top: 0.6rem;
+  margin-top: 2.1rem; /* room below for the scroll drift */
 }
 
 @media (prefers-reduced-motion: no-preference) {
