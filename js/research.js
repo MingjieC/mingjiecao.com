@@ -22,7 +22,8 @@
       blue = '#285d90',
       teal = '#147f81',
       copper = '#b35d33',
-      gold = '#dd8941';
+      gold = '#dd8941',
+      slate = '#828b96'; // unlabeled points before clustering
     const inks = [blue, teal, copper],
       serif = 'Baskerville, Georgia, serif';
     const mix = (a, b, v) => a + (b - a) * v,
@@ -203,6 +204,46 @@
         phi: tau * rnd(i * 3 + 559),
       };
     });
+    // Unsupervised learning, shown as k-means. The points settle into three
+    // unlabeled clumps; three centroids start off-centre; each round assigns every
+    // point to its nearest centroid, then moves each centroid to the mean of its
+    // points. The rounds are computed here once, on each point's resting place.
+    const spreadX = 0.26 * clusterGap,
+      spreadY = 46;
+    dots.forEach((d) => {
+      d.ox = normal(d.i + 2311);
+      d.oz = normal(d.i + 3907);
+    });
+    const home = (d) => [(d.g - 1) * clusterGap + spreadX * d.ox, spreadY * d.y, 40 * d.oz];
+    const seeds = [
+      [-0.45 * clusterGap, 52, 0],
+      [0.35 * clusterGap, -48, 0],
+      [0.72 * clusterGap, 44, 0],
+    ];
+    {
+      let centers = seeds;
+      const rounds = [];
+      for (let round = 0; round < 3; round++) {
+        const labels = dots.map((d) => {
+          const [x, y] = home(d);
+          let best = 0,
+            bestDistance = Infinity;
+          centers.forEach(([cx, cy], k) => {
+            const distance = (x - cx) ** 2 + (y - cy) ** 2;
+            if (distance < bestDistance) [best, bestDistance] = [k, distance];
+          });
+          return best;
+        });
+        rounds.push(labels);
+        centers = centers.map((m, k) => {
+          const members = dots.filter((_, i) => labels[i] === k).map(home);
+          return members.length
+            ? [0, 1, 2].map((j) => members.reduce((sum, q) => sum + q[j], 0) / members.length)
+            : m;
+        });
+      }
+      dots.forEach((d, i) => (d.labels = rounds.map((labels) => labels[i])));
+    }
     // Nearby particles share a place on the stroke. A clear core and fine
     // drifting grains preserve the negative space between adjacent dots.
     marks.sort((a, b) => a.x - b.x);
@@ -288,13 +329,12 @@
       const phase = (t * tau) / D;
       const rise = (a, b) => ease(a, b, t);
       const join = ease(4.05, 8.05, elapsed),
-        gather = rise(7.56, 10.96),
+        gather = rise(7.56, 9.5),
         spell = rise(11.43, 14.13);
       const back = ease(16.85, 20, scene);
       const split = ease(0.7, 2.95, elapsed),
         comparison = split * (1 - join);
-      const net = join * (1 - gather),
-        cloud = gather * (1 - spell);
+      const net = join * (1 - gather);
       // Use one clock across the seam where the sentence returns to the regression.
       const beatTime = elapsed > duration / 2 ? elapsed - duration : elapsed;
       const strength = (u) =>
@@ -403,22 +443,60 @@
         p[2] = mix((u - 0.5) * 128, p[2], f) + bend * 54 * cos(a);
         return p;
       }
-      // Adjacent filaments peel off and orbit distinct moving centers.
-      function orbit(g, u, a, rad) {
-        const spin = 0.82 * t + 2.08 * g + a + u * 3.35;
-        const tilt = (0.48 * sin(g * 2.36 + 0.62 * t) + 0.1) / span;
-        const x = rad * (156 + 82 * wide) * cos(spin),
-          y = rad * (83 * sin(spin) + 23 * sin(spin * 2 + 0.38 * t));
+      // The three clumps drift gently; no spinning.
+      const clumpDrift = (g) => [
+        32 * cos(0.5 * t + g * 1.8),
+        22 * sin(0.47 * t + g * 2.08),
+        40 * sin(0.41 * t + g * 2),
+      ];
+      const clumpCenter = (g) => {
+        const q = clumpDrift(g);
+        q[0] += (g - 1) * clusterGap;
+        return q;
+      };
+      function place(d) {
+        const h = home(d),
+          q = clumpDrift(d.g);
         return [
-          (g - 1) * clusterGap + 32 * cos(0.76 * t + g * 1.8) + x * cos(tilt) - y * sin(tilt),
-          30 * sin(t * 0.73 + g * 2.08) + x * sin(tilt) + y * cos(tilt),
-          130 * sin(t * 0.63 + g * 2) + rad * 153 * sin(spin + a * 0.3),
+          h[0] + q[0] + 5 * sin(1.1 * t + d.phi),
+          h[1] + q[1] + 4 * cos(1.3 * t + d.phi),
+          h[2] + q[2] + 8 * sin(0.9 * t + d.phi),
         ];
       }
-      function stream(u, S, g) {
-        const phase0 = (S.k % 9) / 8,
-          r = 0.44 + 0.62 * phase0;
-        return orbit(g, 3 * u - g, S.angle, r);
+      // k-means timeline: centroids appear, then three rounds of assign → update.
+      const ringIn = rise(8.85, 9.35),
+        ringOut = rise(11.35, 11.9);
+      const assignAt = [9.2, 10.05, 10.65],
+        moveAt = [
+          [9.65, 10.1],
+          [10.35, 10.7],
+          [10.9, 11.15],
+        ];
+      const rings = [];
+      if (ringIn > 0 && ringOut < 1) {
+        // Each round's centroid is the live mean of the points it was given.
+        const sums = [0, 1, 2].map(() => [0, 1, 2].map(() => [0, 0, 0, 0]));
+        for (const d of dots) {
+          const p = place(d);
+          d.labels.forEach((k, round) => {
+            const sum = sums[round][k];
+            sum[0] += p[0];
+            sum[1] += p[1];
+            sum[2] += p[2];
+            sum[3]++;
+          });
+        }
+        // The starting centroids drift with the clumps' average motion.
+        const drifts = [0, 1, 2].map(clumpDrift);
+        const lift = [0, 1, 2].map((j) => (drifts[0][j] + drifts[1][j] + drifts[2][j]) / 3);
+        for (let k = 0; k < 3; k++) {
+          let m = [seeds[k][0] + lift[0], seeds[k][1] + lift[1], seeds[k][2] + lift[2]];
+          moveAt.forEach(([a, b], round) => {
+            const sum = sums[round][k];
+            if (sum[3]) m = vec(m, [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3]], rise(a, b));
+          });
+          rings.push(m);
+        }
       }
       // Fine strands turn around a straight fitted axis, tapering as the groups part.
       function filament(u, offset, radius) {
@@ -442,23 +520,19 @@
         for (const S of strands) {
           const col = tone(blue, teal, (S.v + 1) * 0.48);
           for (let g = 0; g < 3; g++) {
+            const center = clumpCenter(g);
             const ps = range(33, (_, a) => {
               const u = (g + a) / 3,
                 p = field(u, S);
-              return eye(gather ? vec(p, stream(u, S, g), gather) : p);
+              if (!gather) return eye(p);
+              const q = [center[0] + (a - 0.5) * 0.9 * spreadX, center[1] + 30 * S.v, center[2] + 40 * sin(S.angle)];
+              return eye(vec(p, q, gather));
             });
             const strength = join < 1 ? ease(0.29, 0.97, opening((g + 0.5) / 3)) : net;
-            const opacity =
-              (0.29 * strength + 0.12 * cloud + 0.105 * strength * strength) * (0.78 + 0.22 * cos(S.angle));
-            trace(ps, tone(col, inks[g], gather), opacity, (1.22 + 0.39 * net * net) * grain);
+            const opacity = (0.29 * strength + 0.105 * strength * strength) * (0.78 + 0.22 * cos(S.angle));
+            trace(ps, tone(col, slate, gather), opacity, (1.22 + 0.39 * net * net) * grain);
           }
         }
-      } else if (cloud > 0.002) {
-        for (let g = 0; g < 3; g++)
-          for (const S of strands) {
-            const path = range(33, (_, f) => eye(stream((g + f) / 3, S, g)));
-            trace(path, inks[g], cloud * (0.0936 + 0.0264 * cos(S.angle)), 1.22 * grain);
-          }
       }
       function scatter(d) {
         const p = fit(d.u),
@@ -545,7 +619,7 @@
             const S = strands.find((row) => row.nodes[j] === k);
             const u = j / spans,
               g = min(2, floor(u * 3));
-            const loc = vec(field(u, S), stream(u, S, g), gather);
+            const loc = vec(field(u, S), clumpCenter(g), gather);
             const bud = ease(0.27 + 0.12 * rnd(12 * j + k), 0.96, opening(u));
             const opacity = bud * (1 - ease(0.01, 0.8, gather));
             add(
@@ -605,13 +679,16 @@
           alpha = mix(alpha, 0.4 + 0.41 * a + 0.33 * signal, network);
           col = tone(col, tone(k % 3 ? blue : teal, gold, signal), network);
           if (gather) {
-            const rad = 0.06 + 1.04 * pow(b, 0.93);
-            const q = orbit(g, u * 3 - g, S.angle + 0.21 * d.z + 0.16 * sin(t * 2 + phi), rad);
-            q[1] += d.y * 14;
-            p = vec(p, q, swirl);
-            r = mix(r, 1.55 + 3.65 * a, swirl);
+            p = vec(p, place(d), swirl);
+            r = mix(r, 1.5 + 3.1 * a, swirl);
             alpha = mix(alpha, 0.58 + 0.39 * b, swirl);
-            col = tone(col, tone(inks[g], navy, 0.19 * a), swirl);
+            // Unlabeled first, then the colour of the centroid each round assigns.
+            let label = slate;
+            d.labels.forEach((k, round) => {
+              const at = assignAt[round] + 0.28 * b;
+              label = tone(label, inks[k], rise(at, at + 0.32));
+            });
+            col = tone(col, tone(label, navy, 0.19 * a), swirl);
           }
         }
         let screen = eye(p);
@@ -723,6 +800,25 @@
           if (r > 4.75) glow(p, r * 2.8, col, 0.11 * a);
           dot(p, r, col, a);
         }
+      }
+      // Centroids: a ring with a centre point, drawn over the points so they read
+      // clearly; navy at first, then the colour of the group each one gathers.
+      if (rings.length) {
+        const shown = ringIn * (1 - ringOut),
+          named = rise(assignAt[0], assignAt[0] + 0.4);
+        rings.forEach((m, k) => {
+          const q = eye(m),
+            radius = (15 + 6 * wide) * (0.55 + 0.45 * shown),
+            col = tone(navy, inks[k], 0.85 * named);
+          dot(q, radius + 4.5, paper, 0.7 * shown);
+          c.globalAlpha = sat(0.95 * shown);
+          c.strokeStyle = col;
+          c.lineWidth = 3.4 + wide;
+          c.beginPath();
+          c.arc(q[0], q[1], radius, 0, tau);
+          c.stroke();
+          dot(q, 3.6 + wide, col, shown);
+        });
       }
       // Fade everything out toward the left and right ends, again by erasing.
       c.globalAlpha = 1;
