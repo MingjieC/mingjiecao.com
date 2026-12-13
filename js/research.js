@@ -173,7 +173,10 @@
     const wordZoom = 1.32 + 0.06 * wide,
       textWidth = 610 * (1 + 0.14 * wide);
     const textScale = textWidth / (pen - 22 - 17 * wide);
-    const sizes = [5, 7, 8, 7, 9, 6, 4];
+    // Network shape: nodes per layer, input to output (two small hidden layers).
+    // The layers spread over the same width whatever their number.
+    const sizes = [4, 5, 5, 2],
+      spans = sizes.length - 1;
     const strands = range(L, (k, f) => ({
       k,
       v: 2 * f - 1,
@@ -358,17 +361,17 @@
       const units = sizes.map((n, j) =>
         range(n, (k, f) => {
           const a = 3.4 * f + j * 1.55 + t * 0.61;
-          const height = j === 0 || j === 6 ? 162 : 236;
+          const height = j === 0 || j === spans ? 162 : 236;
           return [
-            (j - 3) * layerGap + 29 * sin(a + 0.64) + 23 * (rnd(k * 51 + j * 13) - 0.5),
+            ((j - spans / 2) * 6 * layerGap) / spans + 29 * sin(a + 0.64) + 23 * (rnd(k * 51 + j * 13) - 0.5),
             (f - 0.5) * height + 12 * cos(a) + 22 * sin(j * 1.45 + t * 0.84),
             86 * sin(a) + 34 * sin(t * 0.59 + j * 1.53) + 11 * sin(k * 2.4 + j),
           ];
         }),
       );
       function nerve(u, S) {
-        const j = min(5, floor(u * 6)),
-          f = u * 6 - j;
+        const j = min(spans - 1, floor(u * spans)),
+          f = u * spans - j;
         let p = units[j][S.nodes[j]],
           q = units[j + 1][S.nodes[j + 1]],
           a = S.angle + j * 0.71 + t * 0.48;
@@ -515,10 +518,10 @@
       if (net > 0.001) {
         units.forEach((layer, j) =>
           layer.forEach((p, k) => {
-            const pulse = activation(j / 6);
+            const pulse = activation(j / spans);
             const rad = 6.2 + 3 * rnd(k * 17 + j * 61) + pulse * 2.8 + 1.45 * net;
             const S = strands.find((row) => row.nodes[j] === k);
-            const u = j / 6,
+            const u = j / spans,
               g = min(2, floor(u * 3));
             const loc = vec(field(u, S), stream(u, S, g), gather);
             const bud = ease(0.27 + 0.12 * rnd(12 * j + k), 0.96, opening(u));
@@ -526,7 +529,7 @@
             add(
               eye(loc),
               rad * (0.35 + 0.65 * bud) * (1 - 0.65 * gather),
-              tone(j === 3 ? teal : navy, gold, pulse),
+              tone(j === spans ? teal : navy, gold, pulse),
               opacity,
               1 + pulse,
             );
