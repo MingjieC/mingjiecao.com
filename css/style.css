@@ -365,7 +365,7 @@ body {
 }
 
 .research:not([hidden]) + h2 {
-  margin-top: 1.75rem; /* room below for the scroll drift */
+  margin-top: 2.4rem; /* a little more air than above, plus room for the scroll drift */
 }
 
 @media (prefers-reduced-motion: no-preference) {

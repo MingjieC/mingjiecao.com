@@ -787,9 +787,10 @@
   } else reveal();
 
   // Like the maps, the divider scrolls a little slower than the page (a gentle
-  // parallax). It sits exactly in its spot at REST (share of the window height,
-  // from the top; about where it is when the page opens on a computer), so the
-  // first view is evenly spaced, and lags slightly around that.
+  // parallax), lagging slightly around a resting spot. If the strip is on screen
+  // when the page opens (computers), it rests exactly where it opens, whatever the
+  // window size, so the first view keeps the spacing set in the stylesheet.
+  // Otherwise (phones) it rests at REST, a share of the window height from the top.
   // LAG = how much slower it moves (the maps use 0.15);
   // MAX = the most it drifts, as a share of the strip's height (28px on a computer,
   // less on phones where the strip is shorter), so it never runs into the text.
@@ -802,7 +803,10 @@
       return;
     }
     const box = panel.getBoundingClientRect();
-    const fromRest = box.top + box.height / 2 - window.innerHeight * REST;
+    const center = box.top + box.height / 2; // on screen, now
+    const atTop = center + window.scrollY; // on screen, with the page scrolled to the top
+    const rest = atTop < window.innerHeight ? atTop : window.innerHeight * REST;
+    const fromRest = center - rest;
     const limit = MAX * box.height;
     const y = Math.max(-limit, Math.min(limit, -fromRest * LAG));
     canvas.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
