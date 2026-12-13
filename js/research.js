@@ -3,7 +3,8 @@
   function research(canvas) {
     // A fixed-height stage opens sideways from the phone layout to the desktop divider.
     const W = canvas.width,
-      H = 420,
+      H = 310, // frame height; the scenes were laid out for 420 and are compressed vertically by V
+      V = H / 420,
       D = 26,
       L = 40,
       M = 30;
@@ -323,7 +324,7 @@
           persp = 1900 / (1900 - z);
         return [
           W / 2 + mix(p[0], (X * cr - Y * sr) * persp, weight),
-          H / 2 + mix(p[1], (X * sr + Y * cr) * persp, weight),
+          H / 2 + V * mix(p[1], (X * sr + Y * cr) * persp, weight),
           z * weight,
         ];
       }
@@ -333,8 +334,8 @@
       c.lineJoin = 'round';
       c.fillStyle = paper;
       c.fillRect(0, 0, W, H);
-      glow([(510 + 150 * sin(phase * 2)) * span, 165 + 45 * sin(phase * 3)], 350 * span, teal, 0.046);
-      glow([(920 - 130 * sin(phase)) * span, 238], 322 * span, blue, 0.037);
+      glow([(510 + 150 * sin(phase * 2)) * span, V * (165 + 45 * sin(phase * 3))], 350 * span, teal, 0.046);
+      glow([(920 - 130 * sin(phase)) * span, V * 238], 322 * span, blue, 0.037);
       c.globalAlpha = 1;
       c.fillStyle = fade;
       c.fillRect(0, 0, W, H);
@@ -347,11 +348,13 @@
       function trend(u, control) {
         const x = max(0, (u - 0.46) / 0.54);
         const common =
-          42 - 51 * (u - 0.5) + 9 * sin(10 * u - elapsed * 0.86) + 4 * sin(18 * u + elapsed * 0.75);
+          52 - 51 * (u - 0.5) + 9 * sin(10 * u - elapsed * 0.86) + 4 * sin(18 * u + elapsed * 0.75);
         const effect = control
           ? 0
-          : ease(2.32 + 0.4 * x, 3.7 + 0.4 * x, elapsed) * (72 * ease(0, 0.23, x) + 30 * x); // jump at the intervention + later drift
-        return common + (control ? 47 : -47) - effect;
+          : ease(2.32 + 0.4 * x, 3.7 + 0.4 * x, elapsed) * (94 * ease(0, 0.23, x) + 22 * x); // jump at the intervention + later drift
+        // Groups sit a little closer than in the original 420-tall frame, so the
+        // treated group's jump keeps its on-screen height in the shorter frame.
+        return common + (control ? 40 : -40) - effect;
       }
       // Two left-to-right passes, shared by the nodes and the dots on the links.
       const activation = (u) => {
@@ -474,7 +477,7 @@
         ca = cos(tilt),
         sa = sin(tilt);
       const pageX = W / 2 + 15 + 29 * sin(0.84 * reading - 0.28);
-      const pageY = H / 2 - 9 * sin(0.96 * reading + 0.15);
+      const pageY = H / 2 - 9 * V * sin(0.96 * reading + 0.15);
       const pageZ = 36 * cos(0.9 * reading + 0.16);
       // The page is not quite flat: two slow waves roll across it, lifting it
       // toward and away from the viewer (WAVE = height in px; the first wave
@@ -486,13 +489,18 @@
           0.42 * WAVE * sin(0.0042 * x + 0.0125 * y + 0.85 * reading + 1.9)
         );
       }
+      // The whole page is drawn a little smaller to fit the shorter frame,
+      // keeping its proportions (PAGE = scale; dots shrink a bit less to stay legible).
+      const PAGE = 0.84;
       function onPage(x, y) {
-        const w = lift(x, y);
+        const w = PAGE * lift(x, y);
+        x *= PAGE;
+        y *= PAGE;
         const X = x * ct + (y * sl + w * cl) * st,
           Y = y * cl - w * sl,
           Z = pageZ + (y * sl + w * cl) * ct - x * st;
         const scale = 1750 / (1750 - Z);
-        return [pageX + scale * (X * ca - Y * sa), pageY + scale * (X * sa + Y * ca), 0, scale];
+        return [pageX + scale * (X * ca - Y * sa), pageY + scale * (X * sa + Y * ca), 0, scale * Math.sqrt(PAGE)];
       }
       const page = rise(12.74, 14.61) * (1 - ease(16.1, 17.75, scene));
       if (page) {
@@ -659,7 +667,7 @@
           );
           screen = vec(screen, glyph, amount);
           screen[0] += spin * 34 * sin(phi + amount * 3);
-          screen[1] += spin * 47 * cos(phi + amount * 3);
+          screen[1] += V * spin * 47 * cos(phi + amount * 3);
           col = tone(col, colorWord(mark.word), amount);
           const stroke = d.core || d.inner;
           const accent = d.accent ? ease(0.65, 1, amount) : 0;
@@ -679,7 +687,7 @@
           const curl = sin(PI * release);
           screen = vec(screen, eye(scatter(d)), release);
           screen[0] += curl * 30 * sin(phi + release * 2.2);
-          screen[1] += curl * 38 * cos(phi + release * 2.2);
+          screen[1] += V * curl * 38 * cos(phi + release * 2.2);
           r = mix(r, 1.9 + 3.16 * a, release);
           alpha = mix(alpha, 0.55 + 0.42 * b, release);
           col = tone(col, b < 0.24 ? teal : blue, release);
