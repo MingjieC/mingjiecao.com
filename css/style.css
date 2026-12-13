@@ -115,7 +115,7 @@ main {
   padding: 4rem 0 4rem;
 }
 
-/* Faint dotted world map in the gap between the bio and the papers,
+/* Faint dotted world map above the presentation photo,
    tilted back like a map lying on a table seen from its bottom-left corner.
    opacity = strength; rotateX = how steeply it leans away;
    rotateZ = how much it turns (negative lifts the right side). */
@@ -126,13 +126,14 @@ body {
 .map-anchor {
   position: relative;
   height: 0;
+  margin-top: clamp(4rem, 8vw, 6.5rem);
   z-index: -1; /* behind the text */
 }
 
 .world-map-wrap {
   position: absolute;
   will-change: transform; /* a small script lets it lag slightly as the page scrolls */
-  top: -18.5rem; /* moves the whole map up or down; less negative = lower (was -20rem) */
+  top: clamp(-32rem, -36.5rem + 18vw, -28.5rem);
   left: calc(50% - 50vw);
   width: 100vw;
   height: 38rem;
@@ -140,8 +141,8 @@ body {
   perspective: 1000px;
   perspective-origin: 50% 0%;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 34%, #000 57%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 34%, #000 57%, #000 70%, transparent);
 }
 
 .world-map {
@@ -168,8 +169,8 @@ canvas.world-map--live {
   opacity: 0.105; /* flat dots drawn at 75%, so the flat map matches the static one (0.08); peaks a touch stronger */
 }
 
-/* Very faint even dot grid continuing below the map. It fades in
-   under the map, fades out toward the bottom of the page, and is
+/* Very faint even dot grid behind the papers. It fades in
+   below the intro, fades out toward the bottom of the page, and is
    lighter behind the text column so reading stays clean. */
 .dot-texture {
   position: absolute;
@@ -345,6 +346,58 @@ body {
 
 
 
+/* ---------- Animated research divider ---------- */
+
+.research {
+  position: relative;
+  margin: 0.4rem auto 0;
+}
+
+.research canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+.research:not([hidden]) + h2 {
+  margin-top: 0.6rem;
+}
+
+.research button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.research button svg {
+  width: 12px;
+  fill: currentColor;
+}
+
+.research:is(:hover, :focus-within) button {
+  opacity: 0.6;
+}
+
+@media (hover: none) {
+  .research button { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .research button { transition: none; opacity: 0.5; }
+}
+
 /* ---------- Papers ---------- */
 
 .paper {
@@ -458,7 +511,7 @@ body {
 
 .talk-photo {
   max-width: 18.75rem;
-  margin: 3.5rem auto 2rem; /* extra space below the last research entry */
+  margin: 0 auto 2rem; /* the map anchor provides the gap above the photo */
 }
 
 .talk-photo img {
