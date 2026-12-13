@@ -313,7 +313,7 @@
           word,
           x,
           y: [-114 - 5 * wide, -66 - 4 * wide, 71 + 7 * wide, 119 + 8 * wide][j],
-          opacity: j === 1 || j === 2 ? 0.4 : 0.25, // the two lines nearest the sentence a little stronger
+          opacity: j === 1 || j === 2 ? 0.52 : 0.35, // the two lines nearest the sentence a little stronger
         };
       });
     });
