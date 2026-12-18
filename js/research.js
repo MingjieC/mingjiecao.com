@@ -440,13 +440,15 @@
         const x = t - 4.48 - 1.3 * u;
         return bell(5.9 * x) + bell(5.9 * (x - 1.72));
       };
+      // SQUASH = the network's height relative to the original layout (1 = as first drawn).
+      const SQUASH = 0.72;
       const units = sizes.map((n, j) =>
         range(n, (k, f) => {
           const a = 3.4 * f + j * 1.55 + t * 0.61;
-          const height = j === 0 || j === spans ? 162 : 236;
+          const height = (j === 0 || j === spans ? 162 : 236) * SQUASH;
           return [
             ((j - spans / 2) * 6 * layerGap) / spans + 29 * sin(a + 0.64) + 23 * (rnd(k * 51 + j * 13) - 0.5),
-            (f - 0.5) * height + 12 * cos(a) + 22 * sin(j * 1.45 + t * 0.84),
+            (f - 0.5) * height + SQUASH * (12 * cos(a) + 22 * sin(j * 1.45 + t * 0.84)),
             86 * sin(a) + 34 * sin(t * 0.59 + j * 1.53) + 11 * sin(k * 2.4 + j),
           ];
         }),
@@ -460,7 +462,7 @@
         const bend = sin(PI * f);
         return [
           mix(p[0], q[0], f),
-          mix(p[1], q[1], ease(0, 1, f)) + 26 * bend * sin(a),
+          mix(p[1], q[1], ease(0, 1, f)) + SQUASH * 26 * bend * sin(a),
           mix(p[2], q[2], f) + 53 * bend * cos(a),
         ];
       }
