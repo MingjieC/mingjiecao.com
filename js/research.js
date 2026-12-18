@@ -95,7 +95,6 @@
     // One open centerline per stroke keeps the dots distinct at page width.
     // Coordinates run from the cap line (0) to the baseline (36).
     const words = ['Higher', 'tariffs', 'raised', 'input', 'costs.'];
-    const colorWord = (j) => (j === 1 ? teal : j === 4 ? copper : navy);
     const bowl = [
       19, 24, 18, 18, 14, 13, 9, 12, 4, 13, 1, 18, 0, 24, 1, 30, 5, 35, 10, 36, 15, 34, 18, 30, 19, 24,
     ];
@@ -822,12 +821,11 @@
           screen = vec(screen, glyph, amount);
           screen[0] += spin * 34 * sin(phi + amount * 3);
           screen[1] += V * spin * 47 * cos(phi + amount * 3);
-          col = tone(col, colorWord(mark.word), amount);
+          col = tone(col, navy, amount); // every word in the same ink
           const stroke = d.core || d.inner;
           const accent = d.accent ? ease(0.65, 1, amount) : 0;
           if (stroke) {
-            const highlight = mark.word === 4 ? '#963917' : mark.word === 1 ? navy : '#078786';
-            col = tone(col, highlight, accent);
+            col = tone(col, '#078786', accent);
           }
           const opacity = stroke ? mix(0.18 + 0.91 * front, 1.02 + 0.34 * front, accent) : 0.17 + 0.37 * b;
           const radius = stroke
