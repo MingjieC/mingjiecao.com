@@ -1,4 +1,4 @@
-// Research in Motion — one continuous 24-second loop.
+// Research in Motion — one continuous 26-second loop.
 (function () {
   function research(canvas) {
     // A fixed-height stage opens sideways from the phone layout to the desktop divider.
@@ -326,7 +326,9 @@
       [1, 'ff'],
     ])
       fade.addColorStop(p, paper + a);
-    const trim = 0.5,
+    // trim = seconds taken off (positive) or added to (negative) the finished
+    // sentence's hold. It is lengthened by 1.1s so the reading glow can pass twice.
+    const trim = -1.1,
       extra = 3.5,
       duration = D - 6 - trim + extra;
     // HOLD = extra seconds on the regression. Around the moment the fitted line is
@@ -833,18 +835,26 @@
             : 0.77 + 0.69 * b;
           alpha = mix(alpha, opacity, amount);
           r = mix(r, wordZoom * radius * glyph[3], amount);
-          // A warm glow sweeps through the sentence from left to right, as if the
-          // words were being read off the page: each dot turns yellow, grows a little,
-          // then settles back to its own colour. It starts as the first words finish
-          // forming and reaches the full stop just before the sentence breaks up.
-          // SWEEP_AT / SWEEP_SPAN = start and length on the clock (seconds);
-          // SWEEP_WIDTH = width of the lit band, as a share of the sentence.
-          const SWEEP_AT = 13.9,
+          // A warm glow sweeps through the sentence from left to right, twice, as if
+          // the words were being read off the page: each dot turns yellow, grows a
+          // little, then settles back to its own colour. The first pass starts as the
+          // first words finish forming; the second reaches the full stop just before
+          // the sentence breaks up.
+          // SWEEPS = when each pass starts on the clock (seconds); SWEEP_SPAN = how
+          // long one pass takes; SWEEP_WIDTH = width of the lit band, as a share of
+          // the sentence.
+          const SWEEPS = [13.9, 15.4],
             SWEEP_SPAN = 1.6,
             SWEEP_WIDTH = 0.1,
             sweepInk = '#eaa935';
-          const reach = mix(-0.2, 1.2, sat((clock - SWEEP_AT) / SWEEP_SPAN));
-          const lit = amount * bell((mark.x / inner - reach) / SWEEP_WIDTH);
+          const lit =
+            amount *
+            max(
+              ...SWEEPS.map((at) => {
+                const reach = mix(-0.2, 1.2, sat((clock - at) / SWEEP_SPAN));
+                return bell((mark.x / inner - reach) / SWEEP_WIDTH);
+              }),
+            );
           col = tone(col, sweepInk, 0.92 * lit);
           r *= 1 + 0.45 * lit;
           alpha = mix(alpha, 1, 0.6 * lit);
