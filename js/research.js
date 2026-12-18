@@ -835,6 +835,21 @@
             : 0.77 + 0.69 * b;
           alpha = mix(alpha, opacity, amount);
           r = mix(r, wordZoom * radius * glyph[3], amount);
+          // A warm glow sweeps through the sentence from left to right, as if the
+          // words were being read off the page: each dot turns yellow, grows a little,
+          // then settles back to its own colour. It starts as the first words finish
+          // forming and reaches the full stop just before the sentence breaks up.
+          // SWEEP_AT / SWEEP_SPAN = start and length on the clock (seconds);
+          // SWEEP_WIDTH = width of the lit band, as a share of the sentence.
+          const SWEEP_AT = 13.9,
+            SWEEP_SPAN = 1.6,
+            SWEEP_WIDTH = 0.1,
+            sweepInk = '#eaa935';
+          const reach = mix(-0.2, 1.2, sat((clock - SWEEP_AT) / SWEEP_SPAN));
+          const lit = amount * bell((mark.x / inner - reach) / SWEEP_WIDTH);
+          col = tone(col, sweepInk, 0.92 * lit);
+          r *= 1 + 0.45 * lit;
+          alpha = mix(alpha, 1, 0.6 * lit);
         }
         if (scene > 16.1) {
           const release = ease(16.1 + 0.66 * u + 0.36 * b, 19.75 + 0.25 * u, scene);
