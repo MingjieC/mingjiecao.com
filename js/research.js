@@ -444,7 +444,7 @@
       // SQUASH = the network's height relative to the original layout (1 = as first drawn).
       // The layers narrow from input to output, like a funnel.
       const SQUASH = 0.72,
-        layerHeights = [236, 196, 156, 116];
+        layerHeights = [310, 196, 156, 116]; // 310 is about the most the input layer can take before its nodes reach the strip's faded edges
       const units = sizes.map((n, j) =>
         range(n, (k, f) => {
           const a = 3.4 * f + j * 1.55 + t * 0.61;
