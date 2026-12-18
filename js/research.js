@@ -441,11 +441,13 @@
         return bell(5.9 * x) + bell(5.9 * (x - 1.72));
       };
       // SQUASH = the network's height relative to the original layout (1 = as first drawn).
-      const SQUASH = 0.72;
+      // The layers narrow from input to output, like a funnel.
+      const SQUASH = 0.72,
+        layerHeights = [236, 196, 156, 116];
       const units = sizes.map((n, j) =>
         range(n, (k, f) => {
           const a = 3.4 * f + j * 1.55 + t * 0.61;
-          const height = (j === 0 || j === spans ? 162 : 236) * SQUASH;
+          const height = layerHeights[j] * SQUASH;
           return [
             ((j - spans / 2) * 6 * layerGap) / spans + 29 * sin(a + 0.64) + 23 * (rnd(k * 51 + j * 13) - 0.5),
             (f - 0.5) * height + SQUASH * (12 * cos(a) + 22 * sin(j * 1.45 + t * 0.84)),
