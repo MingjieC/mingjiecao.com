@@ -27,7 +27,7 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=56"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <link rel="stylesheet" href="css/style.css?v=57"><!-- bump v when style.css changes, so browsers fetch the new one -->
   <script defer src="js/research.js?v=24"></script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
@@ -455,6 +455,79 @@
         }
         update();
       }).catch(function () { /* no map; the page ends as before */ });
+    })();
+  </script>
+
+  <script>
+    // Abstracts and summaries glide open and closed instead of snapping, and the
+    // PDF link beside them slides to its new spot. Skipped when reduced motion is
+    // preferred; the plain open and close still work without this script.
+    (function () {
+      if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+      if (!Element.prototype.animate) return;
+      var DURATION = 340, EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+
+      document.querySelectorAll('.paper details').forEach(function (d) {
+        var summary = d.querySelector('summary');
+        var body = d.querySelector('p');
+        var next = d.nextElementSibling;
+        var links = next && next.classList.contains('paper-links') ? next : null;
+        var busy = false;
+        if (!summary || !body) return;
+
+        // Slide the PDF link from where it was to where it now sits
+        function slideLinks(first, duration) {
+          if (!links || !first) return;
+          var last = links.getBoundingClientRect();
+          var dx = first.left - last.left, dy = first.top - last.top;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+          links.animate(
+            [{ transform: 'translate(' + dx + 'px, ' + dy + 'px)' }, { transform: 'none' }],
+            { duration: duration, easing: EASE }
+          );
+        }
+
+        summary.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (busy) return;
+          busy = true;
+          var first = links && links.getBoundingClientRect();
+
+          if (!d.open) {
+            d.open = true;
+            var h = body.offsetHeight, mt = getComputedStyle(body).marginTop;
+            body.style.overflow = 'hidden';
+            // Measure where the PDF link starts, with the abstract still collapsed
+            body.style.height = '0px'; body.style.marginTop = '0px';
+            slideLinks(first, DURATION);
+            body.style.height = ''; body.style.marginTop = '';
+            var a = body.animate(
+              [{ height: '0px', marginTop: '0px', opacity: 0 },
+               { height: h + 'px', marginTop: mt, opacity: 1 }],
+              { duration: DURATION, easing: EASE }
+            );
+            a.onfinish = a.oncancel = function () { body.style.overflow = ''; busy = false; };
+          } else {
+            d.classList.add('is-closing');
+            var h2 = body.offsetHeight, mt2 = getComputedStyle(body).marginTop;
+            body.style.overflow = 'hidden';
+            var b = body.animate(
+              [{ height: h2 + 'px', marginTop: mt2, opacity: 1 },
+               { height: '0px', marginTop: '0px', opacity: 0 }],
+              { duration: DURATION * 0.85, easing: EASE, fill: 'forwards' }
+            );
+            b.onfinish = function () {
+              var before = links && links.getBoundingClientRect();
+              d.open = false;
+              d.classList.remove('is-closing');
+              b.cancel();
+              body.style.overflow = '';
+              slideLinks(before, 240);
+              busy = false;
+            };
+          }
+        });
+      });
     })();
   </script>
 

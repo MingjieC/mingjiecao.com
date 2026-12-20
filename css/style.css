@@ -468,11 +468,17 @@ body {
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(-45deg);
-  transition: transform 0.15s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); /* same easing as the abstract's glide */
 }
 
 .paper details[open] summary::before {
   transform: rotate(45deg);
+}
+
+/* While an abstract glides shut it is still technically open,
+   so turn the arrow back as soon as it starts closing */
+.paper details[open].is-closing summary::before {
+  transform: rotate(-45deg);
 }
 
 /* Abstract toggle and PDF link share one row. When the abstract opens,
