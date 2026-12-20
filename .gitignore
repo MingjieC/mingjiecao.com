@@ -1,10 +1,5 @@
 .claude/
 .DS_Store
-# CV build output and older CV versions (keep private)
-cv/build/
-cv/*.pdf
-cv/*.JPG
-cv/*.jpg
-cv/*.jpeg
-cv/*.png
-cv/*.HEIC
+# CV source and build output: kept on this computer only (its own local git history in cv/),
+# so it is not in the public repository or served on the website
+cv/

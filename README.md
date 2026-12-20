@@ -10,7 +10,7 @@ A small static site (plain HTML + CSS). No build step: what's in this folder is 
 | `css/style.css` | All styling. Colors and fonts are set at the top in `:root`. Bump `?v=` on its link in `index.html` after editing, so browsers fetch the new file |
 | `js/research.js` | The faint animated divider under the bio (regression, difference-in-differences, a small neural network, clusters, a report page). Decorative and hidden from screen readers; bump `?v=` on its script tag after editing |
 | `files/` | Public PDFs: `Mingjie_Cao_CV.pdf`, paper drafts, slides |
-| `cv/` | CV source (`cv.tex`). Run `./cv/build.sh` to rebuild `files/Mingjie_Cao_CV.pdf` |
+| `cv/` | CV source (`cv.tex`), kept on this computer only: not in the public repository, with its own local git history. Run `./cv/build.sh` to rebuild `files/Mingjie_Cao_CV.pdf` |
 | `images/` | Portrait photo (`portrait.jpg`, 640×800, location data removed), talk photo below the papers (`talk.jpg`, 935×895, no metadata), "MC" tab icons, faint dotted world map (`world-map.svg`, built from public-domain coastline data, with Greenland and the high Arctic islands left out), link-preview card (`share-v3.jpg`, "Ph.D. Candidate in Accounting"; rename it when the card changes so LinkedIn fetches the new one, 2400×1260, shown when the site is shared) |
 | `favicon.ico` | Browser-tab icon ("MC" in navy Garamond on stone, with a navy border) |
 | `CNAME` | Your custom domain (added when you set up hosting) |
