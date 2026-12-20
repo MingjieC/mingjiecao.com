@@ -27,7 +27,7 @@
       document.documentElement.classList.add('reveal-ready');
     }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=57"><!-- bump v when style.css changes, so browsers fetch the new one -->
+  <link rel="stylesheet" href="css/style.css?v=58"><!-- bump v when style.css changes, so browsers fetch the new one -->
   <script defer src="js/research.js?v=24"></script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="images/favicon.png">
@@ -328,133 +328,6 @@
         }
         update();
       }).catch(function () { /* keep the static map */ });
-    })();
-  </script>
-
-  <script>
-    // Faint U.S. map at the foot of the page: the 48 contiguous states drawn as dots
-    // (from the U.S. Census Bureau's 2024 state boundaries). Its top sits just above the
-    // closing line and it runs off the bottom of the page, under the footer.
-    // Now and then a state slowly shifts between two muted tones, like control changing hands.
-    // Colors are the site blue and a neutral sand, not party colors.
-    // HOLD = seconds a state keeps its tone; FADE = seconds a change takes;
-    // ABOVE = how far the map's top sits above the closing line (px).
-    (function () {
-      var HOLD = [5, 16], FADE = 2.2, FPS = 20, ABOVE = 65;
-      var COLORS = [[31, 66, 119], [196, 150, 84]]; // site blue, warm sand
-      var note = document.querySelector('.cv-note');
-      if (!note || !window.fetch) return;
-      var canvas = document.createElement('canvas');
-      var ctx = canvas.getContext && canvas.getContext('2d');
-      if (!ctx) return;
-      var band = document.createElement('div');
-      band.className = 'us-map-band';
-      band.setAttribute('aria-hidden', 'true');
-      band.appendChild(canvas);
-      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // Keep the map's top edge just above the closing line, even if the page above changes
-      // height. The band starts higher (PAD) so the tilted map's raised corner is not clipped;
-      // the canvas is then shifted so its visible top lands ABOVE px over the text.
-      var PAD = 220; // also leaves room for the scroll lag, which lifts the map up to ~135 px
-      // Layout position of an element within the page (ignores the gentle reveal animation)
-      function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
-      function place() {
-        var r = document.createRange();
-        r.selectNodeContents(note);
-        var dy = r.getBoundingClientRect().top - note.getBoundingClientRect().top; // text top within the line box
-        var target = pageTop(note) + dy - ABOVE;                                  // where the map's top should be
-        band.style.top = Math.max(0, Math.round(target - PAD)) + 'px';
-        canvas.style.setProperty('--lag', '0px'); // measure at rest
-        canvas.style.top = '0px';
-        var off = (band.getBoundingClientRect().top + PAD) - canvas.getBoundingClientRect().top;
-        canvas.style.top = Math.round(off) + 'px';
-        lag();
-      }
-
-      // Like the world map, the U.S. map scrolls a little slower than the page (LAG).
-      // It rests exactly in place when the page is scrolled to the bottom.
-      var LAG = 0.15;
-      function lag() {
-        if (still) return;
-        var fromRest = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-        canvas.style.setProperty('--lag', (-fromRest * LAG).toFixed(1) + 'px');
-      }
-      if (!still) window.addEventListener('scroll', lag, { passive: true });
-
-      fetch('images/us-dots.json?v=1').then(function (r) { return r.json(); }).then(function (d) {
-        var W = d.w, H = d.h, dots = d.dots, ns = d.states.length;
-        document.body.appendChild(band);
-        place();
-        if ('ResizeObserver' in window) new ResizeObserver(place).observe(document.querySelector('main'));
-        function rand(a, b) { return a + Math.random() * (b - a); }
-        // each state: current tone (0 or 1), when its next change starts
-        var tone = [], next = [], from = [], startAt = [];
-        for (var i = 0; i < ns; i++) {
-          tone.push(Math.random() < 0.5 ? 0 : 1); from.push(tone[i]);
-          next.push(rand(0, HOLD[1])); startAt.push(-1);
-        }
-        var paths = [], scale = 1;
-        function build() {
-          var w = canvas.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (!w) return;
-          canvas.width = Math.round(w * dpr);
-          canvas.height = Math.round(w * dpr * H / W);
-          scale = canvas.width / W;
-          var r = 2.6 * scale;
-          paths = [];
-          for (var k = 0; k < ns; k++) paths.push(new Path2D());
-          for (var j = 0; j < dots.length; j += 3) {
-            var x = dots[j] * scale, y = dots[j + 1] * scale;
-            paths[dots[j + 2]].moveTo(x + r, y);
-            paths[dots[j + 2]].arc(x, y, r, 0, 6.2832);
-          }
-        }
-        function mix(a) {
-          var c0 = COLORS[0], c1 = COLORS[1];
-          return 'rgb(' + Math.round(c0[0] + (c1[0] - c0[0]) * a) + ',' +
-                 Math.round(c0[1] + (c1[1] - c0[1]) * a) + ',' +
-                 Math.round(c0[2] + (c1[2] - c0[2]) * a) + ')';
-        }
-        function draw(time) {
-          var t = time * 0.001;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          for (var k = 0; k < ns; k++) {
-            var a = tone[k];
-            if (!still) {
-              if (startAt[k] < 0 && t >= next[k]) { startAt[k] = t; from[k] = tone[k]; tone[k] = 1 - tone[k]; }
-              if (startAt[k] >= 0) {
-                var p = (t - startAt[k]) / FADE;
-                if (p >= 1) { startAt[k] = -1; next[k] = t + rand(HOLD[0], HOLD[1]); }
-                else { p = p * p * (3 - 2 * p); a = from[k] + (tone[k] - from[k]) * p; }
-              }
-            }
-            ctx.fillStyle = mix(a);
-            ctx.fill(paths[k]);
-          }
-        }
-        build();
-        place();
-        draw(0);
-        window.addEventListener('resize', function () { build(); place(); draw(last); });
-        if (still) return;
-        var running = false, visible = true, last = 0;
-        function loop(time) {
-          if (!running) return;
-          if (time - last >= 1000 / FPS) { last = time; draw(time); }
-          requestAnimationFrame(loop);
-        }
-        function update() {
-          var should = visible && !document.hidden;
-          if (should && !running) { running = true; requestAnimationFrame(loop); }
-          if (!should) running = false;
-        }
-        document.addEventListener('visibilitychange', update);
-        if ('IntersectionObserver' in window) {
-          new IntersectionObserver(function (e) { visible = e[0].isIntersecting; update(); }).observe(band);
-        }
-        update();
-      }).catch(function () { /* no map; the page ends as before */ });
     })();
   </script>
 

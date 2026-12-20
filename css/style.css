@@ -521,32 +521,6 @@ body {
   box-shadow: var(--lift);
 }
 
-/* Faint dotted U.S. map at the foot of the page (drawn by a script); states slowly shift tone.
-   A band from just above the closing line to the bottom of the page clips it, so the map
-   starts behind "Thank you for visiting" and runs off the bottom edge, under the footer.
-   Tilted back like the world map, but seen from the table's bottom-right corner
-   (rotateZ is the world map's -10deg mirrored). width = size. */
-.us-map-band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.us-map-band canvas {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: min(33rem, 100vw);
-  height: auto;
-  transform: translateX(-50%) translateY(var(--lag, 0px)) perspective(1000px) rotateX(64deg) rotateZ(10deg); /* --lag: scroll parallax, set by the script */
-  transform-origin: 50% 0%;
-  opacity: 0.2;
-}
-
 /* Closing note pointing to the CV */
 .cv-note {
   font-size: 1.15rem; /* a sentence, so serif at the same size as the bio */
@@ -560,7 +534,7 @@ body {
 
 .site-footer {
   position: relative;
-  z-index: 1; /* above the U.S. map that runs under it */
+  z-index: 1;
   border-top: 1px solid var(--rule);
   font-family: var(--font-sans);
   font-size: 0.8rem;
